@@ -122,6 +122,22 @@ static void draw_element(nk_context_t *ctx, const ecs_world_t *stage,
 	}
 }
 
+static void draw_element_w_children(nk_context_t *ctx, ecs_world_t *stage, // NOLINT(misc-no-recursion)
+	SDL_Window *window, const ecs_entity_t entity)
+{
+	draw_element(ctx, stage, window, entity);
+
+	ecs_iter_t iter = ecs_children(stage, entity);
+	while (ecs_children_next(&iter))
+	{
+		for (Sint32 i = 0; i < iter.count; i++)
+		{
+			draw_element_w_children(ctx, stage, window, iter.entities[i]);
+		}
+	}
+	ecs_iter_fini(&iter);
+}
+
 static void prepare_ui(ecs_iter_t *iter)
 {
 	nk_context_t *ctx = &ecs_field(iter, nkui_context_t, 0)->nk;
@@ -141,35 +157,7 @@ static void prepare_ui(ecs_iter_t *iter)
 
 		if (window_begin(ctx, iter->stage, parent, title, bounds))
 		{
-			constexpr size_t queue_size = 32;
-			ecs_entity_t queue[queue_size];
-			size_t queue_current = 0;
-			size_t queue_next = 1;
-
-			SDL_zeroa(queue);
-			queue[queue_current] = parent;
-
-			while (queue[queue_current] != 0)
-			{
-				const ecs_entity_t entity = queue[queue_current];
-				queue[queue_current] = 0;
-
-				draw_element(ctx, iter->stage, window, entity);
-
-				ecs_iter_t children = ecs_children(iter->stage, entity);
-				while (ecs_children_next(&children))
-				{
-					for (Sint32 cc = 0; cc < children.count; cc++)
-					{
-						SDL_assert(queue[queue_next] == 0);
-						queue[queue_next] = children.entities[cc];
-						queue_next = (queue_next + 1) % queue_size;
-					}
-				}
-				ecs_iter_fini(&children);
-
-				queue_current = (queue_current + 1) % queue_size;
-			}
+			draw_element_w_children(ctx, iter->stage, window, parent);
 		}
 		window_end(ctx);
 	}
