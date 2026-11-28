@@ -249,20 +249,6 @@ static ecs_entity_t ui_row(ecs_world_t *world, const ecs_entity_t parent,
 // TODO: Maybe move text/align to setters only?
 
 static ecs_entity_t ui_label(ecs_world_t *world, const ecs_entity_t parent,
-	const char *name, const ui_text_align_t align, const char *text) // TODO: Remove?
-{
-	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
-
-	ui_label_t label = {.align = align};
-	SDL_strlcpy(label.text, text, ui_label_max_length);
-
-	ecs_set_id(world, entity, EcsUiLabel,
-		sizeof(ui_label_t), &label);
-
-	return entity;
-}
-
-static ecs_entity_t ui_label_f(ecs_world_t *world, const ecs_entity_t parent,
 	const char *name, const ui_text_align_t align, const char *fmt, ...)
 {
 	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
@@ -282,12 +268,7 @@ static ecs_entity_t ui_label_f(ecs_world_t *world, const ecs_entity_t parent,
 	return entity;
 }
 
-static size_t ui_label_set_text(ui_label_t *label, const char *text) // TODO: Remove?
-{
-	return SDL_strlcpy(label->text, text, ui_label_max_length);
-}
-
-static int ui_label_set_text_f(ui_label_t *label, const char *fmt, ...)
+static int ui_label_set_text(ui_label_t *label, const char *fmt, ...)
 {
 	int result;
 
@@ -352,7 +333,7 @@ static void build_ui(ecs_iter_t *iter)
 				ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_CENTERED, "- debug mode -");
 			}
 
-			ui_label_f(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT,
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT,
 				"%s %s", engine->name, engine->version);
 		}
 		{
@@ -485,7 +466,7 @@ static void name_map_row(void *userdata, [[maybe_unused]] const SDL_PropertiesID
 	ui_label(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, state_string(state));
 
 	const float axis = input_axis(data->input, name, 0);
-	ui_label_f(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "%5.2f", axis);
+	ui_label(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "%5.2f", axis);
 }
 
 static void update_ui(ecs_iter_t *iter)
@@ -503,7 +484,7 @@ static void update_ui(ecs_iter_t *iter)
 
 	ui_label_t *fps = ecs_field(iter, ui_label_t, index++);
 	const int sub_steps = physics_sub_step_count(time_stats->fps);
-	ui_label_set_text_f(fps, "%-3u (%-5.2f ms, %-1d %-5s)",
+	ui_label_set_text(fps, "%-3u (%-5.2f ms, %-1d %-5s)",
 		time_stats->fps, iter->delta_time * 1'000,
 		sub_steps, sub_steps == 1 ? "step" : "steps"
 	);
@@ -511,56 +492,56 @@ static void update_ui(ecs_iter_t *iter)
 	{
 		ui_label_t *position_label = ecs_field(iter, ui_label_t, index++);
 		const b3Vec3 positon = vector3f_to_b3vec3(camera->position);
-		ui_label_set_text_f(position_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+		ui_label_set_text(position_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
 			positon.x, positon.y, positon.z, b3Length(positon));
 
 		ui_label_t *target_label = ecs_field(iter, ui_label_t, index++);
 		const b3Vec3 target = vector3f_to_b3vec3(camera->target);
-		ui_label_set_text_f(target_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+		ui_label_set_text(target_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
 			target.x, target.y, target.z, b3Length(target));
 	}
 
 	{
 		ui_label_t *position_label = ecs_field(iter, ui_label_t, index++);
 		const b3Vec3 position = b3Body_GetPosition(body_id);
-		ui_label_set_text_f(position_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+		ui_label_set_text(position_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
 			position.x, position.y, position.z, b3Length(position));
 
 		ui_label_t *velocity_label = ecs_field(iter, ui_label_t, index++);
 		const b3Vec3 velocity = b3Body_GetLinearVelocity(body_id);
-		ui_label_set_text_f(velocity_label, "%-6.2f %-6.2f %-6.2f %-6.2F",
+		ui_label_set_text(velocity_label, "%-6.2f %-6.2f %-6.2f %-6.2F",
 			velocity.x, velocity.y, velocity.z, b3Length(velocity));
 
 		ui_label_t *rotation_label = ecs_field(iter, ui_label_t, index++);
 		const b3Quat rotation = b3Body_GetRotation(body_id);
-		ui_label_set_text_f(rotation_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+		ui_label_set_text(rotation_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
 			rotation.v.x, rotation.v.y, rotation.v.z, rotation.s);
 	}
 
 #ifdef FLECS_STATS
 	{
 		ui_label_t *entities = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text_f(entities, "%"SDL_PRIs64,
+		ui_label_set_text(entities, "%"SDL_PRIs64,
 			world_summary->entity_count);
 
 		ui_label_t *tables = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text_f(tables, "%"SDL_PRIs64,
+		ui_label_set_text(tables, "%"SDL_PRIs64,
 			world_summary->table_count);
 
 		ui_label_t *systems = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text_f(systems, "%"SDL_PRIs64,
+		ui_label_set_text(systems, "%"SDL_PRIs64,
 			world_summary->systems_ran_frame);
 
 		ui_label_t *observers = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text_f(observers, "%"SDL_PRIs64,
+		ui_label_set_text(observers, "%"SDL_PRIs64,
 			world_summary->observers_ran_frame);
 
 		ui_label_t *queries = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text_f(queries, "%"SDL_PRIs64,
+		ui_label_set_text(queries, "%"SDL_PRIs64,
 			world_summary->queries_ran_frame);
 
 		ui_label_t *commands = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text_f(commands, "%"SDL_PRIs64,
+		ui_label_set_text(commands, "%"SDL_PRIs64,
 			world_summary->command_count_frame);
 	}
 #endif
