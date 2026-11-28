@@ -218,17 +218,6 @@ static void update_ui(ecs_iter_t *iter)
 
 // TODO: Change these to add to an existing entity (like model macros)
 
-static ecs_entity_t ui_row(ecs_world_t *world, const ecs_entity_t parent,
-	const char *name, const ui_row_t *row)
-{
-	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
-
-	ecs_set_id(world, entity, EcsUiRow,
-		sizeof(ui_row_t), row);
-
-	return entity;
-}
-
 static ecs_entity_t ui_label(ecs_world_t *world, const ecs_entity_t parent,
 	const char *name, const ui_text_align_t align, const char *fmt, ...)
 {
@@ -304,12 +293,12 @@ static void build_ui(ecs_iter_t *iter)
 	{
 		const ecs_entity_t window = ecs_new(iter->stage);
 		ecs_set_name(iter->stage, window, "DebugWindow");
-		ecs_set_id(iter->stage, window, EcsUiWindow,
-			sizeof(nk_rect_t), &bounds);
+		ecs_set_id(iter->stage, window, EcsUiWindow, sizeof(nk_rect_t), &bounds);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
-			const ecs_entity_t row = ui_row(iter->stage, window, nullptr,
+			const ecs_entity_t row = ecs_new_w_parent(iter->stage, window, nullptr);
+			ecs_set_id(iter->stage, row, EcsUiRow, sizeof(ui_row_t),
 				&(ui_row_t){.height = row_height, .columns = 1});
 
 			if (engine->debug)
@@ -321,7 +310,8 @@ static void build_ui(ecs_iter_t *iter)
 				"%s %s", engine->name, engine->version);
 		}
 		{
-			const ecs_entity_t row = ui_row(iter->stage, window, "Row",
+			const ecs_entity_t row = ecs_new_w_parent(iter->stage, window, "Row");
+			ecs_set_id(iter->stage, row, EcsUiRow, sizeof(ui_row_t),
 				&(ui_row_t){.height = row_height, .columns = 2, .ratio = {0.3F, 0.7F}});
 
 			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "FPS");
@@ -355,7 +345,8 @@ static void build_ui(ecs_iter_t *iter)
 			sizeof(nk_rect_t), &bounds);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
-		const ecs_entity_t row = ui_row(iter->stage, window, "Row",
+		const ecs_entity_t row = ecs_new_w_parent(iter->stage, window, "Row");
+		ecs_set_id(iter->stage, row, EcsUiRow, sizeof(ui_row_t),
 			&(ui_row_t){.height = row_height, .columns = 2, .ratio = {0.4F, 0.6F}});
 
 		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Entities");
@@ -389,7 +380,8 @@ static void build_ui(ecs_iter_t *iter)
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
-			const ecs_entity_t row = ui_row(iter->stage, window, "Row",
+			const ecs_entity_t row = ecs_new_w_parent(iter->stage, window, "Row");
+			ecs_set_id(iter->stage, row, EcsUiRow, sizeof(ui_row_t),
 				&(ui_row_t){.height = row_height * 1.5F, .columns = 1});
 
 			ui_combo(iter->stage, row, "InputSource",
@@ -398,7 +390,8 @@ static void build_ui(ecs_iter_t *iter)
 			);
 		}
 		{
-			ui_row(iter->stage, window, "Container",
+			const ecs_entity_t container = ecs_new_w_parent(iter->stage, window, "Container");
+			ecs_set_id(iter->stage, container, EcsUiRow, sizeof(ui_row_t),
 				&(ui_row_t){.height = row_height});
 		}
 	}
