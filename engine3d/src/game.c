@@ -246,8 +246,6 @@ static ecs_entity_t ui_row(ecs_world_t *world, const ecs_entity_t parent,
 	return entity;
 }
 
-// TODO: Maybe move text/align to setters only?
-
 static ecs_entity_t ui_label(ecs_world_t *world, const ecs_entity_t parent,
 	const char *name, const ui_text_align_t align, const char *fmt, ...)
 {
