@@ -290,10 +290,15 @@ static void build_ui(ecs_iter_t *iter)
 		.h = 195.F,
 	};
 
+	const nk_color_t background_color = nk_rgba(0x27, 0x27, 0x44, 0xBF);
+
 	{
 		const ecs_entity_t window = ecs_new(iter->stage);
 		ecs_set_name(iter->stage, window, "DebugWindow");
-		ecs_set_id(iter->stage, window, EcsUiWindow, sizeof(nk_rect_t), &bounds);
+		ecs_set_id(iter->stage, window, EcsUiWindow,
+			sizeof(nk_rect_t), &bounds);
+		ecs_set_id(iter->stage, window, EcsUiBackgroundColor,
+			sizeof(nk_color_t), &background_color);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
@@ -343,6 +348,8 @@ static void build_ui(ecs_iter_t *iter)
 		ecs_set_name(iter->stage, window, "StatsWindow");
 		ecs_set_id(iter->stage, window, EcsUiWindow,
 			sizeof(nk_rect_t), &bounds);
+		ecs_set_id(iter->stage, window, EcsUiBackgroundColor,
+			sizeof(nk_color_t), &background_color);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		const ecs_entity_t row = ecs_new_w_parent(iter->stage, window, "Row");
@@ -377,6 +384,8 @@ static void build_ui(ecs_iter_t *iter)
 		ecs_set_name(iter->stage, window, "InputWindow");
 		ecs_set_id(iter->stage, window, EcsUiWindow,
 			sizeof(nk_rect_t), &bounds);
+		ecs_set_id(iter->stage, window, EcsUiBackgroundColor,
+			sizeof(nk_color_t), &background_color);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{

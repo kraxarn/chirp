@@ -174,6 +174,7 @@ static void add_modules()
 		EcsUiLabel = component("Label", ui_label_t);
 		EcsUiCombo = component("Combo", ui_combo_t);
 		EcsUiEditString = component("EditString", ui_edit_string_t);
+		EcsUiBackgroundColor = component("BackgroundColor", nk_color_t);
 
 		EcsUiBorder = tag("Border");
 		EcsUiMovable = tag("Movable");

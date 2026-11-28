@@ -155,11 +155,25 @@ static void prepare_ui(ecs_iter_t *iter)
 		SDL_assert(w_bounds != nullptr);
 		const nk_rect_t bounds = w_bounds[i];
 
+		const nk_color_t *background_color = ecs_get_id(iter->stage,
+			parent, EcsUiBackgroundColor);
+
+		if (background_color != nullptr)
+		{
+			nk_style_push_style_item(ctx, &ctx->style.window.fixed_background,
+				nk_style_item_color(*background_color));
+		}
+
 		if (window_begin(ctx, iter->stage, parent, title, bounds))
 		{
 			draw_element_w_children(ctx, iter->stage, window, parent);
 		}
 		window_end(ctx);
+
+		if (background_color != nullptr)
+		{
+			nk_style_pop_style_item(ctx);
+		}
 	}
 }
 

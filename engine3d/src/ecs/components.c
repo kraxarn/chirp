@@ -40,3 +40,4 @@ ecs_id_t EcsUiLabel = 0;
 ecs_id_t EcsUiCombo = 0;
 ecs_id_t EcsUiEditString = 0;
 ecs_id_t EcsUiTextAlign = 0;
+ecs_id_t EcsUiBackgroundColor = 0;
