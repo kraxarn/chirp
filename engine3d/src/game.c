@@ -481,75 +481,70 @@ static void update_stats_window(ecs_iter_t *iter)
 }
 #endif
 
-static void update_ui(ecs_iter_t *iter)
+static void update_input_window(ecs_iter_t *iter)
 {
-	Sint8 index = 0;
+	const input_t input = *ecs_field(iter, input_t, 0);
 
-	const input_t input = *ecs_field(iter, input_t, index++);
+	ui_combo_t *source_combo = ecs_field(iter, ui_combo_t, 1);
+	ui_row_t *row = ecs_field(iter, ui_row_t, 2);
+	const ecs_entity_t parent = ecs_field_src(iter, 2);
 
+	ecs_iter_t children = ecs_children(iter->stage, parent);
+	while (ecs_children_next(&children))
 	{
-		ui_combo_t *source = ecs_field(iter, ui_combo_t, index++);
-
-		ui_row_t *row = ecs_field(iter, ui_row_t, index);
-		const ecs_entity_t parent = ecs_field_src(iter, index++);
-
-		ecs_iter_t children = ecs_children(iter->stage, parent);
-		while (ecs_children_next(&children))
+		for (Sint32 i = 0; i < children.count; i++)
 		{
-			for (Sint32 i = 0; i < children.count; i++)
-			{
-				ecs_delete(iter->stage, children.entities[i]);
-			}
+			ecs_delete(iter->stage, children.entities[i]);
 		}
-		ecs_iter_fini(&children);
+	}
+	ecs_iter_fini(&children);
 
-		if (source->selected == 4) // Name map
-		{
-			row->columns = 3;
-			row->ratio[0] = 0.5F;
-			row->ratio[1] = 0.3F;
-			row->ratio[2] = 0.2F;
-		}
-		else
-		{
-			row->columns = 2;
-			row->ratio[0] = 0.6F;
-			row->ratio[1] = 0.4F;
-		}
+	if (source_combo->selected == 4) // Name map
+	{
+		row->columns = 3;
+		row->ratio[0] = 0.5F;
+		row->ratio[1] = 0.3F;
+		row->ratio[2] = 0.2F;
+	}
+	else
+	{
+		row->columns = 2;
+		row->ratio[0] = 0.6F;
+		row->ratio[1] = 0.4F;
+	}
 
-		input_row_data_t row_data = {
-			.world = iter->stage,
-			.parent = parent,
-			.input = input,
-		};
+	input_row_data_t row_data = {
+		.world = iter->stage,
+		.parent = parent,
+		.input = input,
+	};
 
-		switch (source->selected)
-		{
-			case 0:
-				SDL_EnumerateProperties(input.key_map, keyboard_input_row, &row_data);
-				break;
+	switch (source_combo->selected)
+	{
+		case 0:
+			SDL_EnumerateProperties(input.key_map, keyboard_input_row, &row_data);
+			break;
 
-			case 1:
-				SDL_EnumerateProperties(input.button_map, mouse_input_row, &row_data);
-				break;
+		case 1:
+			SDL_EnumerateProperties(input.button_map, mouse_input_row, &row_data);
+			break;
 
-			case 2:
-				// Maybe don't assume player 1? It's just debug though
-				SDL_EnumerateProperties(input.gamepad_button_maps[0], gamepad_button_input_row, &row_data);
-				break;
+		case 2:
+			// Maybe don't assume player 1? It's just debug though
+			SDL_EnumerateProperties(input.gamepad_button_maps[0], gamepad_button_input_row, &row_data);
+			break;
 
-			case 3:
-				// Maybe don't assume player 1? It's just debug though
-				SDL_EnumerateProperties(input.gamepad_label_maps[0], gamepad_label_input_row, &row_data);
-				break;
+		case 3:
+			// Maybe don't assume player 1? It's just debug though
+			SDL_EnumerateProperties(input.gamepad_label_maps[0], gamepad_label_input_row, &row_data);
+			break;
 
-			case 4:
-				SDL_EnumerateProperties(input.name_map, name_map_row, &row_data);
-				break;
+		case 4:
+			SDL_EnumerateProperties(input.name_map, name_map_row, &row_data);
+			break;
 
-			default:
-				break;
-		}
+		default:
+			break;
 	}
 }
 
@@ -629,18 +624,18 @@ static void init_debug_overlay(ecs_world_t *stage)
 	});
 #endif
 
-	const ecs_entity_t entity_update_ui = ecs_entity_init(stage, &(ecs_entity_desc_t){
-		.name = "UpdateUi",
+	const ecs_entity_t entity_update_input_window = ecs_entity_init(stage, &(ecs_entity_desc_t){
+		.name = "UpdateInputWindow",
 	});
-	ecs_add_id(stage, entity_update_ui, ecs_phase(Update));
+	ecs_add_id(stage, entity_update_input_window, ecs_phase(Update));
 
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
-		.entity = entity_update_ui,
+		.entity = entity_update_input_window,
 		.query.expr =
 		"[in]  chirp.Input(chirp.Input),"
 		"[in]  chirp.ui.Combo(InputWindow.Row.InputSource),"
 		"[out] chirp.ui.Row(InputWindow.Container),",
-		.callback = update_ui,
+		.callback = update_input_window,
 	});
 }
 
