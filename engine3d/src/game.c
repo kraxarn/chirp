@@ -460,40 +460,32 @@ static void update_debug_window(ecs_iter_t *iter)
 		rotation.v.x, rotation.v.y, rotation.v.z, rotation.s);
 }
 
+#ifdef FLECS_STATS
+static void update_stats_window(ecs_iter_t *iter)
+{
+	const EcsWorldSummary *world_summary = ecs_field(iter, EcsWorldSummary, 0);
+
+	ui_label_t *entities_label = ecs_field(iter, ui_label_t, 1);
+	ui_label_t *tables_label = ecs_field(iter, ui_label_t, 2);
+	ui_label_t *systems_label = ecs_field(iter, ui_label_t, 3);
+	ui_label_t *observers_label = ecs_field(iter, ui_label_t, 4);
+	ui_label_t *queries_label = ecs_field(iter, ui_label_t, 5);
+	ui_label_t *commands_label = ecs_field(iter, ui_label_t, 6);
+
+	ui_label_set_text(entities_label, "%"SDL_PRIs64, world_summary->entity_count);
+	ui_label_set_text(tables_label, "%"SDL_PRIs64, world_summary->table_count);
+	ui_label_set_text(systems_label, "%"SDL_PRIs64, world_summary->systems_ran_frame);
+	ui_label_set_text(observers_label, "%"SDL_PRIs64, world_summary->observers_ran_frame);
+	ui_label_set_text(queries_label, "%"SDL_PRIs64, world_summary->queries_ran_frame);
+	ui_label_set_text(commands_label, "%"SDL_PRIs64, world_summary->command_count_frame);
+}
+#endif
+
 static void update_ui(ecs_iter_t *iter)
 {
 	Sint8 index = 0;
 
 	const input_t input = *ecs_field(iter, input_t, index++);
-
-#ifdef FLECS_STATS
-	const EcsWorldSummary *world_summary = ecs_field(iter, EcsWorldSummary, index++);
-	{
-		ui_label_t *entities = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text(entities, "%"SDL_PRIs64,
-			world_summary->entity_count);
-
-		ui_label_t *tables = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text(tables, "%"SDL_PRIs64,
-			world_summary->table_count);
-
-		ui_label_t *systems = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text(systems, "%"SDL_PRIs64,
-			world_summary->systems_ran_frame);
-
-		ui_label_t *observers = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text(observers, "%"SDL_PRIs64,
-			world_summary->observers_ran_frame);
-
-		ui_label_t *queries = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text(queries, "%"SDL_PRIs64,
-			world_summary->queries_ran_frame);
-
-		ui_label_t *commands = ecs_field(iter, ui_label_t, index++);
-		ui_label_set_text(commands, "%"SDL_PRIs64,
-			world_summary->command_count_frame);
-	}
-#endif
 
 	{
 		ui_combo_t *source = ecs_field(iter, ui_combo_t, index++);
@@ -617,6 +609,26 @@ static void init_debug_overlay(ecs_world_t *stage)
 		.callback = update_debug_window,
 	});
 
+#ifdef FLECS_STATS
+	const ecs_entity_t entity_update_stats_window = ecs_entity_init(stage, &(ecs_entity_desc_t){
+		.name = "UpdateStatsWindow",
+	});
+	ecs_add_id(stage, entity_update_stats_window, ecs_phase(Update));
+
+	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
+		.entity = entity_update_stats_window,
+		.query.expr =
+		"[in]  flecs.stats.WorldSummary($world_summary),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Entities),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Tables),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Systems),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Observers),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Queries),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Commands),",
+		.callback = update_stats_window,
+	});
+#endif
+
 	const ecs_entity_t entity_update_ui = ecs_entity_init(stage, &(ecs_entity_desc_t){
 		.name = "UpdateUi",
 	});
@@ -626,15 +638,6 @@ static void init_debug_overlay(ecs_world_t *stage)
 		.entity = entity_update_ui,
 		.query.expr =
 		"[in]  chirp.Input(chirp.Input),"
-#ifdef FLECS_STATS
-		"[in]  flecs.stats.WorldSummary($world_summary),"
-		"[out] chirp.ui.Label(StatsWindow.Row.Entities),"
-		"[out] chirp.ui.Label(StatsWindow.Row.Tables),"
-		"[out] chirp.ui.Label(StatsWindow.Row.Systems),"
-		"[out] chirp.ui.Label(StatsWindow.Row.Observers),"
-		"[out] chirp.ui.Label(StatsWindow.Row.Queries),"
-		"[out] chirp.ui.Label(StatsWindow.Row.Commands),"
-#endif
 		"[in]  chirp.ui.Combo(InputWindow.Row.InputSource),"
 		"[out] chirp.ui.Row(InputWindow.Container),",
 		.callback = update_ui,
