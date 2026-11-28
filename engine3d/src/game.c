@@ -1,12 +1,16 @@
 #include "game.h"
 #include "camera.h"
 #include "ecs.h"
+#include "engineconfig.h"
+#include "nkui.h"
 #include "physicsconfig.h"
 #include "prefabs.h"
 #include "timestats.h"
+#include "chirp/map.h"
 #include "ecs/components.h"
 #include "ecs/entities.h"
 #include "ecs/events.h"
+#include "ecs/tags.h"
 #include "ecs/ui.h"
 #include "ui/debugoverlay.h"
 
@@ -19,19 +23,34 @@
 #include "chirp/physics.h"
 #include "chirp/vector.h"
 #include "chirp/ecs/components.h"
-#include "flecs/addons/script.h"
 
-#include <SDL3/SDL_assert.h>
+#include <SDL3/SDL_gamepad.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_keycode.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_properties.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_video.h>
+
+#include <stddef.h>
+
+#include "chirp/gamepadbutton.h"
+#include "chirp/gamepadbuttonlabel.h"
+#include "chirp/mousebutton.h"
 
 // TODO: Temporary, shouldn't be in engine logic
 
 static constexpr auto mouse_sensitivity = 0.0015F;
 static constexpr auto gamepad_sensitivity = 0.005F;
 static constexpr float firepower = 10.F;
+
+typedef struct
+{
+	ecs_world_t *world;
+	ecs_entity_t parent;
+	input_t input;
+} input_row_data_t;
 
 static void build_scene(ecs_iter_t *iter)
 {
@@ -197,6 +216,421 @@ static void update_ui(ecs_iter_t *iter)
 }
 */
 
+// TODO: Change these to add to an existing entity (like model macros)
+
+static ecs_entity_t ui_window(ecs_world_t *world, const char *name,
+	const nk_rect_t *bounds, const ecs_id_t *tags)
+{
+	const ecs_entity_t entity = ecs_new(world);
+	ecs_set_name(world, entity, name);
+
+	ecs_set_id(world, entity, EcsUiWindow,
+		sizeof(nk_rect_t), bounds);
+
+	for (const ecs_id_t *tag = tags; *tag != 0; tag++)
+	{
+		ecs_add_id(world, entity, *tag);
+	}
+
+	return entity;
+}
+
+static ecs_entity_t ui_row(ecs_world_t *world, const ecs_entity_t parent,
+	const char *name, const ui_row_t *row)
+{
+	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
+
+	ecs_set_id(world, entity, EcsUiRow,
+		sizeof(ui_row_t), row);
+
+	return entity;
+}
+
+// TODO: Maybe move text/align to setters only?
+
+static ecs_entity_t ui_label(ecs_world_t *world, const ecs_entity_t parent,
+	const char *name, const ui_text_align_t align, const char *text) // TODO: Remove?
+{
+	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
+
+	ui_label_t label = {.align = align};
+	SDL_strlcpy(label.text, text, ui_label_max_length);
+
+	ecs_set_id(world, entity, EcsUiLabel,
+		sizeof(ui_label_t), &label);
+
+	return entity;
+}
+
+static ecs_entity_t ui_label_f(ecs_world_t *world, const ecs_entity_t parent,
+	const char *name, const ui_text_align_t align, const char *fmt, ...)
+{
+	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
+
+	ui_label_t label = {.align = align};
+
+	va_list args = {};
+	va_start(args, fmt);
+	{
+		SDL_vsnprintf(label.text, ui_label_max_length, fmt, args);
+	}
+	va_end(args);
+
+	ecs_set_id(world, entity, EcsUiLabel,
+		sizeof(ui_label_t), &label);
+
+	return entity;
+}
+
+static size_t ui_label_set_text(ui_label_t *label, const char *text) // TODO: Remove?
+{
+	return SDL_strlcpy(label->text, text, ui_label_max_length);
+}
+
+static int ui_label_set_text_f(ui_label_t *label, const char *fmt, ...)
+{
+	int result;
+
+	va_list args = {};
+	va_start(args, fmt);
+	{
+		result = SDL_vsnprintf(label->text, ui_label_max_length, fmt, args);
+	}
+	va_end(args);
+
+	return result;
+}
+
+static ecs_entity_t ui_combo(ecs_world_t *world, const ecs_entity_t parent, const char *name,
+	const char **items, const Sint32 item_height, const vector2f_t size)
+{
+	const ecs_entity_t entity = ecs_new_w_parent(world, parent, name);
+
+	ui_combo_t combo = {
+		.count = 0,
+		.selected = 0,
+		.item_height = item_height,
+		.size = size,
+	};
+
+	for (const char **item = items; *item != nullptr; item++)
+	{
+		SDL_strlcpy(combo.buffer[combo.count++], *item, ui_combo_max_length);
+	}
+
+	ecs_set_id(world, entity, EcsUiCombo,
+		sizeof(ui_combo_t), &combo);
+
+	return entity;
+}
+
+static void build_ui(ecs_iter_t *iter)
+{
+	const engine_config_t *engine = ecs_field(iter, engine_config_t, 1);
+
+	constexpr float padding = 16.F;
+	constexpr float row_height = 18.F;
+	constexpr float left_w = 350.F;
+
+	nk_rect_t bounds = {
+		.x = left_w + (padding * 2),
+		.y = padding,
+		.w = left_w,
+		.h = 195.F,
+	};
+
+	{
+		const ecs_entity_t window = ui_window(iter->stage, "DebugWindow",
+			&bounds, ecs_ids(EcsUiBorder));
+
+		{
+			const ecs_entity_t row = ui_row(iter->stage, window, nullptr,
+				&(ui_row_t){.height = row_height, .columns = 1});
+
+			if (engine->debug)
+			{
+				ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_CENTERED, "- debug mode -");
+			}
+
+			ui_label_f(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT,
+				"%s %s", engine->name, engine->version);
+		}
+		{
+			const ecs_entity_t row = ui_row(iter->stage, window, "Row",
+				&(ui_row_t){.height = row_height, .columns = 2, .ratio = {0.3F, 0.7F}});
+
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "FPS");
+			ui_label(iter->stage, row, "Fps", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Camera");
+			ui_label(iter->stage, row, "Camera", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Target");
+			ui_label(iter->stage, row, "Target", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Position");
+			ui_label(iter->stage, row, "Position", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Velocity");
+			ui_label(iter->stage, row, "Velocity", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+			ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Rotation");
+			ui_label(iter->stage, row, "Rotation", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+		}
+	}
+
+#ifdef FLECS_STATS
+	bounds.y += padding + bounds.h;
+	bounds.h = 150.F;
+
+	{
+		const ecs_entity_t window = ui_window(iter->stage, "StatsWindow",
+			&bounds, ecs_ids(EcsUiBorder));
+
+		const ecs_entity_t row = ui_row(iter->stage, window, "Row",
+			&(ui_row_t){.height = row_height, .columns = 2, .ratio = {0.4F, 0.6F}});
+
+		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Entities");
+		ui_label(iter->stage, row, "Entities", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Tables");
+		ui_label(iter->stage, row, "Tables", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Systems");
+		ui_label(iter->stage, row, "Systems", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Observers");
+		ui_label(iter->stage, row, "Observers", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Queries");
+		ui_label(iter->stage, row, "Queries", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+
+		ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Commands");
+		ui_label(iter->stage, row, "Commands", UI_TEXT_ALIGN_MIDDLE_LEFT, "");
+	}
+#endif
+
+	bounds.y += padding + bounds.h;
+	bounds.h = 310.F;
+
+	{
+		const ecs_entity_t window = ui_window(iter->stage, "InputWindow",
+			&bounds, ecs_ids(EcsUiBorder));
+
+		{
+			const ecs_entity_t row = ui_row(iter->stage, window, "Row",
+				&(ui_row_t){.height = row_height * 1.5F, .columns = 1});
+
+			ui_combo(iter->stage, row, "InputSource",
+				ecs_items("Keyboard", "Mouse", "Gamepad buttons", "Gamepad labels", "Name map"),
+				(Sint32) row_height, (vector2f_t){.x = 150.F, .y = 120.F}
+			);
+		}
+		{
+			ui_row(iter->stage, window, "Container",
+				&(ui_row_t){.height = row_height});
+		}
+	}
+}
+
+[[nodiscard]]
+static const char *state_string(const input_state_t state)
+{
+	switch (state)
+	{
+		case STATE_UP: return "Up";
+		case STATE_PRESSED: return "Pressed";
+		case STATE_DOWN: return "Down";
+		default: return nullptr;
+	}
+}
+
+static void input_row(const input_row_data_t *data, const char *name, const input_state_t state)
+{
+	ui_label(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, name);
+	ui_label(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, state_string(state));
+}
+
+static void keyboard_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
+{
+	const SDL_Keycode keycode = SDL_strtol(name, nullptr, 16);
+	input_row(userdata, SDL_GetKeyName(keycode), map_get(props, name, (Sint64)0));
+}
+
+static void mouse_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
+{
+	const SDL_MouseButtonFlags button = SDL_strtol(name, nullptr, 16);
+	input_row(userdata, mouse_button_name(button), map_get(props, name, (Sint64)0));
+}
+
+static void gamepad_button_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
+{
+	const SDL_GamepadButton button = SDL_strtol(name, nullptr, 16);
+	input_row(userdata, gamepad_button_name(button), map_get(props, name, (Sint64)0));
+}
+
+static void gamepad_label_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
+{
+	const SDL_GamepadButtonLabel label = SDL_strtol(name, nullptr, 16);
+	input_row(userdata, gamepad_button_label_name(label), map_get(props, name, (Sint64)0));
+}
+
+static void name_map_row(void *userdata, [[maybe_unused]] const SDL_PropertiesID props, const char *name)
+{
+	const input_row_data_t *data = userdata;
+
+	ui_label(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, name);
+
+	const input_state_t state = input_state(data->input, name, 0, false);
+	ui_label(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, state_string(state));
+
+	const float axis = input_axis(data->input, name, 0);
+	ui_label_f(data->world, data->parent, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "%5.2f", axis);
+}
+
+static void update_ui(ecs_iter_t *iter)
+{
+	Sint8 index = 0;
+
+	const time_stats_t *time_stats = ecs_field(iter, time_stats_t, index++);
+	const camera_t *camera = ecs_field(iter, camera_t, index++);
+	const input_t input = *ecs_field(iter, input_t, index++);
+	const b3BodyId body_id = *ecs_field(iter, b3BodyId, index++);
+
+#ifdef FLECS_STATS
+	const EcsWorldSummary *world_summary = ecs_field(iter, EcsWorldSummary, index++);
+#endif
+
+	ui_label_t *fps = ecs_field(iter, ui_label_t, index++);
+	const int sub_steps = physics_sub_step_count(time_stats->fps);
+	ui_label_set_text_f(fps, "%-3u (%-5.2f ms, %-1d %-5s)",
+		time_stats->fps, iter->delta_time * 1'000,
+		sub_steps, sub_steps == 1 ? "step" : "steps"
+	);
+
+	{
+		ui_label_t *position_label = ecs_field(iter, ui_label_t, index++);
+		const b3Vec3 positon = vector3f_to_b3vec3(camera->position);
+		ui_label_set_text_f(position_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+			positon.x, positon.y, positon.z, b3Length(positon));
+
+		ui_label_t *target_label = ecs_field(iter, ui_label_t, index++);
+		const b3Vec3 target = vector3f_to_b3vec3(camera->target);
+		ui_label_set_text_f(target_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+			target.x, target.y, target.z, b3Length(target));
+	}
+
+	{
+		ui_label_t *position_label = ecs_field(iter, ui_label_t, index++);
+		const b3Vec3 position = b3Body_GetPosition(body_id);
+		ui_label_set_text_f(position_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+			position.x, position.y, position.z, b3Length(position));
+
+		ui_label_t *velocity_label = ecs_field(iter, ui_label_t, index++);
+		const b3Vec3 velocity = b3Body_GetLinearVelocity(body_id);
+		ui_label_set_text_f(velocity_label, "%-6.2f %-6.2f %-6.2f %-6.2F",
+			velocity.x, velocity.y, velocity.z, b3Length(velocity));
+
+		ui_label_t *rotation_label = ecs_field(iter, ui_label_t, index++);
+		const b3Quat rotation = b3Body_GetRotation(body_id);
+		ui_label_set_text_f(rotation_label, "%-6.2f %-6.2f %-6.2f %-6.2f",
+			rotation.v.x, rotation.v.y, rotation.v.z, rotation.s);
+	}
+
+#ifdef FLECS_STATS
+	{
+		ui_label_t *entities = ecs_field(iter, ui_label_t, index++);
+		ui_label_set_text_f(entities, "%"SDL_PRIs64,
+			world_summary->entity_count);
+
+		ui_label_t *tables = ecs_field(iter, ui_label_t, index++);
+		ui_label_set_text_f(tables, "%"SDL_PRIs64,
+			world_summary->table_count);
+
+		ui_label_t *systems = ecs_field(iter, ui_label_t, index++);
+		ui_label_set_text_f(systems, "%"SDL_PRIs64,
+			world_summary->systems_ran_frame);
+
+		ui_label_t *observers = ecs_field(iter, ui_label_t, index++);
+		ui_label_set_text_f(observers, "%"SDL_PRIs64,
+			world_summary->observers_ran_frame);
+
+		ui_label_t *queries = ecs_field(iter, ui_label_t, index++);
+		ui_label_set_text_f(queries, "%"SDL_PRIs64,
+			world_summary->queries_ran_frame);
+
+		ui_label_t *commands = ecs_field(iter, ui_label_t, index++);
+		ui_label_set_text_f(commands, "%"SDL_PRIs64,
+			world_summary->command_count_frame);
+	}
+#endif
+
+	{
+		ui_combo_t *source = ecs_field(iter, ui_combo_t, index++);
+
+		ui_row_t *row = ecs_field(iter, ui_row_t, index);
+		const ecs_entity_t parent = ecs_field_src(iter, index++);
+
+		ecs_iter_t children = ecs_children(iter->stage, parent);
+		while (ecs_children_next(&children))
+		{
+			for (Sint32 i = 0; i < children.count; i++)
+			{
+				ecs_delete(iter->stage, children.entities[i]);
+			}
+		}
+		ecs_iter_fini(&children);
+
+		if (source->selected == 4) // Name map
+		{
+			row->columns = 3;
+			row->ratio[0] = 0.5F;
+			row->ratio[1] = 0.3F;
+			row->ratio[2] = 0.2F;
+		}
+		else
+		{
+			row->columns = 2;
+			row->ratio[0] = 0.6F;
+			row->ratio[1] = 0.4F;
+		}
+
+		input_row_data_t row_data = {
+			.world = iter->stage,
+			.parent = parent,
+			.input = input,
+		};
+
+		switch (source->selected)
+		{
+			case 0:
+				SDL_EnumerateProperties(input.key_map, keyboard_input_row, &row_data);
+				break;
+
+			case 1:
+				SDL_EnumerateProperties(input.button_map, mouse_input_row, &row_data);
+				break;
+
+			case 2:
+				// Maybe don't assume player 1? It's just debug though
+				SDL_EnumerateProperties(input.gamepad_button_maps[0], gamepad_button_input_row, &row_data);
+				break;
+
+			case 3:
+				// Maybe don't assume player 1? It's just debug though
+				SDL_EnumerateProperties(input.gamepad_label_maps[0], gamepad_label_input_row, &row_data);
+				break;
+
+			case 4:
+				SDL_EnumerateProperties(input.name_map, name_map_row, &row_data);
+				break;
+
+			default:
+				break;
+		}
+	}
+}
+
 static void init_debug_overlay(ecs_world_t *stage)
 {
 	const ecs_entity_t entity_draw_ui = ecs_entity_init(stage, &(ecs_entity_desc_t){
@@ -223,8 +657,16 @@ static void init_debug_overlay(ecs_world_t *stage)
 		.callback = draw_debug_overlay,
 	});
 
-	// TODO: This is way too slow (~600us)
-	/*
+	ecs_observer_init(ecs_world(), &(ecs_observer_desc_t){
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsInit), .inout = EcsInOutNone},
+			(ecs_term_t){.id = ecs_singleton_id(EcsEngineConfig), .inout = EcsIn},
+		},
+		.events = {EcsOnSet},
+		.yield_existing = true,
+		.callback = build_ui,
+	});
+
 	const ecs_entity_t entity_update_ui = ecs_entity_init(stage, &(ecs_entity_desc_t){
 		.name = "UpdateUi",
 	});
@@ -233,18 +675,31 @@ static void init_debug_overlay(ecs_world_t *stage)
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_ui,
 		.query.expr =
-		"[in]   chirp.config.TimeStats(chirp.config.TimeStats),"
-		"[in]   chirp.Camera(chirp.Camera),"
-		"[in]  ?flecs.stats.WorldSummary($world_summary),"
-		"[in]   chirp.ui.Combo(ui.InputWindow.Content.Sources),"
-		"[out]  flecs.script.MutVar(ui.time),"
-		"[out]  flecs.script.MutVar(ui.sub_steps),"
-		"[out]  flecs.script.MutVar(ui.camera),"
-		"[out]  flecs.script.MutVar(ui.world_summary),"
-		"[out]  flecs.script.MutVar(ui.InputWindow.selected),",
+		"[in]  chirp.config.TimeStats(chirp.config.TimeStats),"
+		"[in]  chirp.Camera(chirp.Camera),"
+		"[in]  chirp.Input(chirp.Input),"
+		"[in]  chirp.PhysicsBody(Player),"
+#ifdef FLECS_STATS
+		"[in]  flecs.stats.WorldSummary($world_summary),"
+#endif
+		"[out] chirp.ui.Label(DebugWindow.Row.Fps),"
+		"[out] chirp.ui.Label(DebugWindow.Row.Camera),"
+		"[out] chirp.ui.Label(DebugWindow.Row.Target),"
+		"[out] chirp.ui.Label(DebugWindow.Row.Position),"
+		"[out] chirp.ui.Label(DebugWindow.Row.Velocity),"
+		"[out] chirp.ui.Label(DebugWindow.Row.Rotation),"
+#ifdef FLECS_STATS
+		"[out] chirp.ui.Label(StatsWindow.Row.Entities),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Tables),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Systems),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Observers),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Queries),"
+		"[out] chirp.ui.Label(StatsWindow.Row.Commands),"
+#endif
+		"[in]  chirp.ui.Combo(InputWindow.Row.InputSource),"
+		"[out] chirp.ui.Row(InputWindow.Container),",
 		.callback = update_ui,
 	});
-	*/
 }
 
 static void update_camera_rotation(ecs_iter_t *iter)
