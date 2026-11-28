@@ -35,8 +35,9 @@ static bool window_begin(nk_context_t *ctx, const ecs_world_t *stage,
 		| flag(EcsUiScrollAutoHide, NK_WINDOW_SCROLL_AUTO_HIDE);
 #undef flag
 
-	// TODO: Fallback to entity ID
-	const char *name = ecs_get_name(stage, entity);
+	constexpr size_t name_size = 12;
+	char name[name_size];
+	SDL_snprintf(name, name_size, "Window#%" SDL_PRIu64, entity);
 
 	return nk_begin_titled(ctx, name, title, bounds, flags);
 }
@@ -149,7 +150,6 @@ static void prepare_ui(ecs_iter_t *iter)
 	{
 		const ecs_entity_t parent = iter->entities[i];
 
-		// TODO: Default to title with entity ID
 		const char *title = w_titles != nullptr ? w_titles[i] : "";
 
 		SDL_assert(w_bounds != nullptr);
