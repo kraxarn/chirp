@@ -304,7 +304,8 @@ static void build_ui(ecs_iter_t *iter)
 	{
 		const ecs_entity_t window = ecs_new(iter->stage);
 		ecs_set_name(iter->stage, window, "DebugWindow");
-		ecs_set_id(iter->stage, window, prefab_ui_window(&bounds));
+		ecs_set_id(iter->stage, window, EcsUiWindow,
+			sizeof(nk_rect_t), &bounds);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
@@ -350,7 +351,8 @@ static void build_ui(ecs_iter_t *iter)
 	{
 		const ecs_entity_t window = ecs_new(iter->stage);
 		ecs_set_name(iter->stage, window, "StatsWindow");
-		ecs_set_id(iter->stage, window, prefab_ui_window(&bounds));
+		ecs_set_id(iter->stage, window, EcsUiWindow,
+			sizeof(nk_rect_t), &bounds);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		const ecs_entity_t row = ui_row(iter->stage, window, "Row",
@@ -382,7 +384,8 @@ static void build_ui(ecs_iter_t *iter)
 	{
 		const ecs_entity_t window = ecs_new(iter->stage);
 		ecs_set_name(iter->stage, window, "InputWindow");
-		ecs_set_id(iter->stage, window, prefab_ui_window(&bounds));
+		ecs_set_id(iter->stage, window, EcsUiWindow,
+			sizeof(nk_rect_t), &bounds);
 		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
