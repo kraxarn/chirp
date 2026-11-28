@@ -218,19 +218,14 @@ static void update_ui(ecs_iter_t *iter)
 
 // TODO: Change these to add to an existing entity (like model macros)
 
-static ecs_entity_t ui_window(ecs_world_t *world, const char *name,
-	const nk_rect_t *bounds, const ecs_id_t *tags)
+static ecs_entity_t ui_window(ecs_world_t *world,
+	const char *name, const nk_rect_t *bounds)
 {
 	const ecs_entity_t entity = ecs_new(world);
 	ecs_set_name(world, entity, name);
 
 	ecs_set_id(world, entity, EcsUiWindow,
 		sizeof(nk_rect_t), bounds);
-
-	for (const ecs_id_t *tag = tags; *tag != 0; tag++)
-	{
-		ecs_add_id(world, entity, *tag);
-	}
 
 	return entity;
 }
@@ -319,8 +314,8 @@ static void build_ui(ecs_iter_t *iter)
 	};
 
 	{
-		const ecs_entity_t window = ui_window(iter->stage, "DebugWindow",
-			&bounds, ecs_ids(EcsUiBorder));
+		const ecs_entity_t window = ui_window(iter->stage, "DebugWindow", &bounds);
+		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
 			const ecs_entity_t row = ui_row(iter->stage, window, nullptr,
@@ -363,8 +358,8 @@ static void build_ui(ecs_iter_t *iter)
 	bounds.h = 150.F;
 
 	{
-		const ecs_entity_t window = ui_window(iter->stage, "StatsWindow",
-			&bounds, ecs_ids(EcsUiBorder));
+		const ecs_entity_t window = ui_window(iter->stage, "StatsWindow", &bounds);
+		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		const ecs_entity_t row = ui_row(iter->stage, window, "Row",
 			&(ui_row_t){.height = row_height, .columns = 2, .ratio = {0.4F, 0.6F}});
@@ -393,8 +388,8 @@ static void build_ui(ecs_iter_t *iter)
 	bounds.h = 310.F;
 
 	{
-		const ecs_entity_t window = ui_window(iter->stage, "InputWindow",
-			&bounds, ecs_ids(EcsUiBorder));
+		const ecs_entity_t window = ui_window(iter->stage, "InputWindow", &bounds);
+		ecs_add_id(iter->stage, window, EcsUiBorder);
 
 		{
 			const ecs_entity_t row = ui_row(iter->stage, window, "Row",
