@@ -407,14 +407,14 @@ static void add_modules()
 	ecs_struct_init(ecs_world(), &(ecs_struct_desc_t){
 		.entity = EcsUiLabel,
 		.members = {
-			(ecs_member_t){.name = "text", .type = FLECS_IDecs_string_tID_},
+			(ecs_member_t){.name = "text", .type = ecs_id(ecs_char_t), .count = ui_label_max_length},
 			(ecs_member_t){.name = "align", .type = EcsUiTextAlign},
 		},
 	});
 	ecs_struct_init(ecs_world(), &(ecs_struct_desc_t){
 		.entity = EcsUiCombo,
 		.members = {
-			(ecs_member_t){.name = "items", .type = ecs_id(ecs_string_t), .count = ui_combo_max_items},
+			(ecs_member_t){.name = "items", .type = ecs_id(ecs_char_t), .count = ui_combo_max_items * ui_combo_max_length},
 			(ecs_member_t){.name = "count", .type = ecs_id(ecs_i32_t)},
 			(ecs_member_t){.name = "selected", .type = ecs_id(ecs_i32_t)},
 			(ecs_member_t){.name = "item_height", .type = ecs_id(ecs_i32_t)},

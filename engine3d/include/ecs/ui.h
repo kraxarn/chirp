@@ -7,7 +7,9 @@
 #include <stddef.h>
 
 constexpr size_t ui_row_max_columns = 8;
+constexpr size_t ui_label_max_length = 32;
 constexpr size_t ui_combo_max_items = 16;
+constexpr size_t ui_combo_max_length = 16;
 constexpr size_t ui_edit_string_max_length = 64;
 
 typedef struct
@@ -34,13 +36,14 @@ typedef enum : Uint32 // To match nk_flags
 
 typedef struct
 {
-	char *text;
+	char text[ui_label_max_length];
 	ui_text_align_t align;
 } ui_label_t;
 
 typedef struct
 {
-	const char *items[ui_combo_max_items];
+	char buffer[ui_combo_max_length][ui_combo_max_items];
+	const char *items[ui_combo_max_items]; // Cached pointers for drawing
 	Sint32 count;
 	Sint32 selected;
 	Sint32 item_height;
