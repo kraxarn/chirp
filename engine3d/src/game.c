@@ -177,47 +177,6 @@ static void init_scene()
 	});
 }
 
-/*
-static void update_ui(ecs_iter_t *iter)
-{
-	const time_stats_t *time_stats = ecs_field(iter, time_stats_t, 0);
-	const camera_t *camera = ecs_field(iter, camera_t, 1);
-	const EcsWorldSummary *world_summary = ecs_field(iter, EcsWorldSummary, 2);
-	const ui_combo_t *combo = ecs_field(iter, ui_combo_t, 3);
-
-	const EcsScriptMutVar *time_stats_var = ecs_field(iter, EcsScriptMutVar, 4);
-	const EcsScriptMutVar *sub_steps_var = ecs_field(iter, EcsScriptMutVar, 5);
-	const EcsScriptMutVar *camera_var = ecs_field(iter, EcsScriptMutVar, 6);
-	const EcsScriptMutVar *world_summary_var = ecs_field(iter, EcsScriptMutVar, 7);
-	const EcsScriptMutVar *input_selected_var = ecs_field(iter, EcsScriptMutVar, 8);
-
-	SDL_assert(time_stats_var->value.type == EcsTimeStats);
-	*(time_stats_t*) time_stats_var->value.ptr = *time_stats;
-	ecs_mut_var_modified(iter->stage, ecs_field_src(iter, 4));
-
-	SDL_assert(sub_steps_var->value.type == ecs_id(ecs_i32_t));
-	*(Sint32*) sub_steps_var->value.ptr = physics_sub_step_count(time_stats->fps);
-	ecs_mut_var_modified(iter->stage, ecs_field_src(iter, 5));
-
-	SDL_assert(camera_var->value.type == EcsCamera);
-	*(camera_t*) camera_var->value.ptr = *camera;
-	ecs_mut_var_modified(iter->stage, ecs_field_src(iter, 6));
-
-	if (world_summary != nullptr)
-	{
-		SDL_assert(world_summary_var->value.type == ecs_id(EcsWorldSummary));
-		*(EcsWorldSummary*) world_summary_var->value.ptr = *world_summary;
-		ecs_mut_var_modified(iter->stage, ecs_field_src(iter, 7));
-	}
-
-	SDL_assert(input_selected_var->value.type == ecs_id(ecs_i32_t));
-	*(Sint32*) input_selected_var->value.ptr = combo->selected;
-	ecs_mut_var_modified(iter->stage, ecs_field_src(iter, 8));
-}
-*/
-
-// TODO: Change these to add to an existing entity (like model macros)
-
 static ecs_entity_t ui_label(ecs_world_t *world, const ecs_entity_t parent,
 	const char *name, const ui_text_align_t align, const char *fmt, ...)
 {
