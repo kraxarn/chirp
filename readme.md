@@ -27,6 +27,7 @@ Currently very early in development and not very usable quite yet.
 
 * It's easier to interface with lower-level libraries.
 * It compiles superfast.
+* I want to see it running on the PSP.
 * I like shooting myself in the foot :3
 
 # compiler support
