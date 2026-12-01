@@ -21,7 +21,6 @@ scene = "test"
 
 [assets]
 models  = ["scene", "blaster", "bullet"]
-scripts = ["main", "ui"]
 
 [input]
 move_forward  = { keycode = ["w", "up"   ], axis = "lefty-", deadzone = 0.2 }
