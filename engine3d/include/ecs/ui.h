@@ -6,11 +6,17 @@
 
 #include <stddef.h>
 
+constexpr size_t ui_title_max_length = 32;
 constexpr size_t ui_row_max_columns = 8;
 constexpr size_t ui_label_max_length = 32;
 constexpr size_t ui_combo_max_items = 16;
 constexpr size_t ui_combo_max_length = 16;
 constexpr size_t ui_edit_string_max_length = 64;
+
+typedef struct
+{
+	char value[ui_title_max_length];
+} ui_title_t;
 
 typedef struct
 {

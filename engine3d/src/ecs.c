@@ -167,7 +167,7 @@ static void add_modules()
 	ecs_scope(ecs_world(), EcsChirpUi)
 	{
 		EcsNkContext = component("NkContext", nkui_context_t);
-		EcsUiTitle = component("Title", const char*);
+		EcsUiTitle = component("Title", ui_title_t);
 		EcsUiWindow = component("Window", nk_rect_t);
 		EcsUiRow = component("Row", ui_row_t);
 		EcsUiTextAlign = component("TextAlign", ui_text_align_t);
@@ -373,7 +373,7 @@ static void add_modules()
 	ecs_struct_init(ecs_world(), &(ecs_struct_desc_t){
 		.entity = EcsUiTitle,
 		.members = {
-			(ecs_member_t){.name = "title", .type = ecs_id(ecs_string_t)},
+			(ecs_member_t){.name = "value", .type = ecs_id(ecs_char_t), .count = ui_title_max_length},
 		},
 	});
 	ecs_struct_init(ecs_world(), &(ecs_struct_desc_t){
