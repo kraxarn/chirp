@@ -3,6 +3,7 @@
 #include "nkui.h"
 #include "ecs/components.h"
 #include "ecs/entities.h"
+#include "ecs/events.h"
 #include "ecs/tags.h"
 
 #include "flecs.h"
@@ -65,10 +66,25 @@ static void layout_row(nk_context_t *ctx, const ui_row_t *row)
 	}
 }
 
-static void ui_combo(nk_context_t *ctx, ui_combo_t *combo)
+static void ui_combo(nk_context_t *ctx, ecs_world_t *world,
+	const ecs_entity_t entity, ui_combo_t *combo)
 {
-	combo->selected = nk_combo(ctx, combo->items, combo->count, combo->selected,
+	const int selected = nk_combo(ctx, combo->items, combo->count, combo->selected,
 		combo->item_height, nk_vec2(combo->size.x, combo->size.y));
+
+	if (combo->selected != selected)
+	{
+		combo->selected = selected;
+
+		ecs_emit(world, &(ecs_event_desc_t){
+			.event = EcsUiOnComboChanged,
+			.entity = entity,
+			.ids = &(ecs_type_t){
+				.array = (ecs_id_t[]){EcsUiCombo},
+				.count = 1,
+			},
+		});
+	}
 }
 
 static void ui_edit_string(nk_context_t *ctx, SDL_Window *window, ui_edit_string_t *edit)
@@ -91,31 +107,31 @@ static void ui_edit_string(nk_context_t *ctx, SDL_Window *window, ui_edit_string
 	}
 }
 
-static void draw_element(nk_context_t *ctx, const ecs_world_t *stage,
+static void draw_element(nk_context_t *ctx, ecs_world_t *world,
 	SDL_Window *window, const ecs_entity_t entity)
 {
-	const ui_row_t *row = ecs_get_id(stage, entity, EcsUiRow);
+	const ui_row_t *row = ecs_get_id(world, entity, EcsUiRow);
 	if (row != nullptr)
 	{
 		layout_row(ctx, row);
 		return;
 	}
 
-	const ui_label_t *label = ecs_get_id(stage, entity, EcsUiLabel);
+	const ui_label_t *label = ecs_get_id(world, entity, EcsUiLabel);
 	if (label != nullptr)
 	{
 		nk_label(ctx, label->text, label->align);
 		return;
 	}
 
-	ui_combo_t *combo = ecs_get_mut_id(stage, entity, EcsUiCombo);
+	ui_combo_t *combo = ecs_get_mut_id(world, entity, EcsUiCombo);
 	if (combo != nullptr)
 	{
-		ui_combo(ctx, combo);
+		ui_combo(ctx, world, entity, combo);
 		return;
 	}
 
-	ui_edit_string_t *edit_string = ecs_get_mut_id(stage, entity, EcsUiEditString);
+	ui_edit_string_t *edit_string = ecs_get_mut_id(world, entity, EcsUiEditString);
 	if (edit_string != nullptr)
 	{
 		ui_edit_string(ctx, window, edit_string);

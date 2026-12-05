@@ -10,3 +10,5 @@ extern ecs_id_t EcsKeyboardEvent;
 
 extern ecs_entity_t EcsOnWindowResized;
 extern ecs_id_t EcsWindowEvent;
+
+extern ecs_entity_t EcsUiOnComboChanged;

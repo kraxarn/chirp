@@ -8,3 +8,5 @@ ecs_id_t EcsKeyboardEvent = 0;
 
 ecs_entity_t EcsOnWindowResized = 0;
 ecs_id_t EcsWindowEvent = 0;
+
+ecs_entity_t EcsUiOnComboChanged = 0;

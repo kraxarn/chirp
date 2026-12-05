@@ -112,6 +112,11 @@ static void add_events()
 
 	EcsOnWindowResized = entity("OnWindowResized");
 	EcsWindowEvent = component("WindowEvent", SDL_WindowEvent);
+
+	ecs_scope(ecs_world(), EcsChirpUi)
+	{
+		EcsUiOnComboChanged = entity("OnComboChanged");
+	}
 }
 
 static void add_modules()
