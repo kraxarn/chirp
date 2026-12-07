@@ -69,7 +69,13 @@ static void layout_row(nk_context_t *ctx, const ui_row_t *row)
 static void ui_combo(nk_context_t *ctx, ecs_world_t *world,
 	const ecs_entity_t entity, ui_combo_t *combo)
 {
-	const int selected = nk_combo(ctx, combo->items, combo->count, combo->selected,
+	const char *items[ui_combo_max_length];
+	for (size_t i = 0; i < ui_combo_max_items && combo->buffer[i][0] != '\0'; i++)
+	{
+		items[i] = combo->buffer[i];
+	}
+
+	const int selected = nk_combo(ctx, items, combo->count, combo->selected,
 		combo->item_height, nk_vec2(combo->size.x, combo->size.y));
 
 	if (combo->selected != selected)
@@ -208,16 +214,6 @@ static void validate_row(ecs_iter_t *iter)
 	);
 }
 
-static void update_combo_items_cache(ecs_iter_t *iter)
-{
-	ui_combo_t *combo = ecs_field(iter, ui_combo_t, 0);
-
-	for (size_t i = 0; i < ui_combo_max_items && combo->buffer[i][0] != '\0'; i++)
-	{
-		combo->items[i] = combo->buffer[i];
-	}
-}
-
 void ecs_add_ui()
 {
 	ecs_scope(ecs_world(), EcsChirpSystem)
@@ -251,17 +247,6 @@ void ecs_add_ui()
 			},
 			.events = {EcsOnSet},
 			.callback = validate_row,
-		});
-
-		ecs_observer_init(ecs_world(), &(ecs_observer_desc_t){
-			.entity = ecs_entity_init(ecs_world(), &(ecs_entity_desc_t){
-				.name = "UpdateComboItemsCache",
-			}),
-			.query.terms = {
-				(ecs_term_t){.id = EcsUiCombo, .inout = EcsInOut},
-			},
-			.events = {EcsOnSet},
-			.callback = update_combo_items_cache,
 		});
 	}
 }

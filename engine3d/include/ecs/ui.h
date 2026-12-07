@@ -49,7 +49,6 @@ typedef struct
 typedef struct
 {
 	char buffer[ui_combo_max_length][ui_combo_max_items];
-	const char *items[ui_combo_max_items]; // Cached pointers for drawing
 	Sint32 count;
 	Sint32 selected;
 	Sint32 item_height;
