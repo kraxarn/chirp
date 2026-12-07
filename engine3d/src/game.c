@@ -6,7 +6,6 @@
 #include "physicsconfig.h"
 #include "prefabs.h"
 #include "timestats.h"
-#include "chirp/map.h"
 #include "ecs/components.h"
 #include "ecs/entities.h"
 #include "ecs/events.h"
@@ -19,12 +18,17 @@
 #include "box3d/id.h"
 #include "box3d/types.h"
 #include "chirp/ecs.h"
+#include "chirp/gamepadbutton.h"
+#include "chirp/gamepadbuttonlabel.h"
 #include "chirp/input.h"
+#include "chirp/map.h"
+#include "chirp/mousebutton.h"
 #include "chirp/physics.h"
 #include "chirp/vector.h"
 #include "chirp/ecs/components.h"
 
 #include <SDL3/SDL_gamepad.h>
+#include <SDL3/SDL_gpu.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_keycode.h>
 #include <SDL3/SDL_log.h>
@@ -34,10 +38,6 @@
 #include <SDL3/SDL_video.h>
 
 #include <stddef.h>
-
-#include "chirp/gamepadbutton.h"
-#include "chirp/gamepadbuttonlabel.h"
-#include "chirp/mousebutton.h"
 
 // TODO: Temporary, shouldn't be in engine logic
 
@@ -78,6 +78,11 @@ static ecs_entity_t entity_commands = 0;
 
 static ecs_entity_t entity_input_source = 0;
 static ecs_entity_t entity_input_container = 0;
+
+// Settings window
+
+static ecs_entity_t entity_lock_cursor = 0;
+static ecs_entity_t entity_render_config = 0;
 
 static void build_scene(ecs_iter_t *iter)
 {
@@ -163,7 +168,14 @@ static void toggle_lock_cursor(ecs_iter_t *iter)
 	SDL_Window *window = *ecs_field(iter, SDL_Window*, 1);
 
 	const bool enabled = SDL_GetWindowRelativeMouseMode(window);
-	SDL_SetWindowRelativeMouseMode(window, (bool) !enabled);
+	if (!SDL_SetWindowRelativeMouseMode(window, (bool) !enabled))
+	{
+		SDL_Log("Unable to set relative mode: %s", SDL_GetError());
+		return;
+	}
+
+	ecs_enable(iter->stage, entity_lock_cursor, enabled);
+	ecs_enable(iter->stage, entity_render_config, enabled);
 }
 
 static void init_scene()
@@ -259,6 +271,43 @@ static ecs_entity_t ui_combo(ecs_world_t *world, const ecs_entity_t parent, cons
 		sizeof(ui_combo_t), &combo);
 
 	return entity;
+}
+
+static void on_target_fps_changed(ecs_iter_t *iter)
+{
+	const ui_combo_t *combo = ecs_field(iter, ui_combo_t, 0);
+
+	constexpr float values[] = {0.F, 30.F, 60.F, 90.F, 120.F, 180.F, 240.F, 360.F};
+	ecs_set_target_fps(ecs_world(), values[combo->selected]);
+}
+
+static void on_hdr_vsync_changed(ecs_iter_t *iter)
+{
+	SDL_Window *window = *ecs_field(iter, SDL_Window*, 0);
+	SDL_GPUDevice *device = *ecs_field(iter, SDL_GPUDevice*, 1);
+	ui_combo_t *combo_hdr = ecs_field(iter, ui_combo_t, 2);
+	ui_combo_t *combo_vsync = ecs_field(iter, ui_combo_t, 3);
+
+	constexpr SDL_GPUSwapchainComposition values_hdr[] = {
+		SDL_GPU_SWAPCHAINCOMPOSITION_SDR,
+		SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR,
+		SDL_GPU_SWAPCHAINCOMPOSITION_HDR_EXTENDED_LINEAR,
+		SDL_GPU_SWAPCHAINCOMPOSITION_HDR10_ST2084,
+	};
+
+	constexpr SDL_GPUPresentMode values_vsync[] = {
+		SDL_GPU_PRESENTMODE_VSYNC,
+		SDL_GPU_PRESENTMODE_IMMEDIATE,
+		SDL_GPU_PRESENTMODE_MAILBOX,
+	};
+
+	if (!SDL_SetGPUSwapchainParameters(device, window, values_hdr[combo_hdr->selected],
+		values_vsync[combo_vsync->selected]))
+	{
+		combo_hdr->selected = 0;
+		combo_vsync->selected = 0;
+		SDL_SetGPUSwapchainParameters(device, window, values_hdr[0], values_vsync[0]);
+	}
 }
 
 static void build_ui(ecs_iter_t *iter)
@@ -388,6 +437,103 @@ static void build_ui(ecs_iter_t *iter)
 			entity_input_container = ecs_new_w_parent(iter->stage, window, "Container");
 			ecs_set_id(iter->stage, entity_input_container, EcsUiRow,
 				sizeof(ui_row_t), &(ui_row_t){.height = row_height});
+		}
+	}
+	{
+		constexpr float width = 300;
+
+		bounds = (nk_rect_t){
+			.x = 1280 - width - padding,
+			.y = (padding * 3) + 40.F + 150.F,
+			.w = width,
+			.h = 40.F,
+		};
+
+		{
+			entity_lock_cursor = ecs_new(iter->stage);
+			ecs_set_name(iter->stage, entity_lock_cursor, "LockCursorWindow");
+			ecs_set_id(iter->stage, entity_lock_cursor, EcsUiWindow,
+				sizeof(nk_rect_t), &bounds);
+			ecs_set_id(iter->stage, entity_lock_cursor, EcsUiBackgroundColor,
+				sizeof(nk_color_t), &background_color);
+			ecs_add_id(iter->stage, entity_lock_cursor, EcsUiBorder);
+
+			{
+				const ecs_entity_t row = ecs_new_w_parent(iter->stage, entity_lock_cursor, "Row");
+				ecs_set_id(iter->stage, row, EcsUiRow, sizeof(ui_row_t),
+					&(ui_row_t){.height = row_height, .columns = 1});
+
+				ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_CENTERED,
+					"Press %s to lock cursor", SDL_GetKeyName(SDLK_ESCAPE)
+				);
+			}
+		}
+
+		bounds.y += bounds.h + padding;
+		bounds.h = 150.F;
+
+		{
+			entity_render_config = ecs_new(iter->stage);
+			ecs_set_name(iter->stage, entity_render_config, "RenderConfigWindow");
+			ecs_set_id(iter->stage, entity_render_config, EcsUiTitle,
+				sizeof(ui_title_t), &(ui_title_t){"Render config"});
+			ecs_set_id(iter->stage, entity_render_config, EcsUiWindow,
+				sizeof(nk_rect_t), &bounds);
+			ecs_set_id(iter->stage, entity_render_config, EcsUiBackgroundColor,
+				sizeof(nk_color_t), &background_color);
+			ecs_add_id(iter->stage, entity_render_config, EcsUiBorder);
+
+			{
+				const ecs_entity_t row = ecs_new_w_parent(iter->stage, entity_render_config, "Row");
+				ecs_set_id(iter->stage, row, EcsUiRow, sizeof(ui_row_t),
+					&(ui_row_t){.height = row_height * 1.5F, .columns = 2, .ratio = {0.4F, 0.6F}});
+
+				ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "Target FPS");
+
+				const ecs_entity_t target_fps = ui_combo(iter->stage, row, "TargetFps",
+					ecs_items("Default", "30  FPS", "60  FPS", "90  FPS", "120 FPS", "180 FPS", "240 FPS", "360 FPS"),
+					(Sint32) row_height, (vector2f_t){.x = 100.F, .y = 190.F}
+				);
+
+				ecs_observer_init(iter->world, &(ecs_observer_desc_t){
+					.entity = ecs_entity_init(iter->stage, &(ecs_entity_desc_t){
+						.name = "OnFpsChanged",
+					}),
+					.query.terms = {
+						(ecs_term_t){.id = EcsUiCombo, .src.id = target_fps, .inout = EcsIn},
+					},
+					.events = {EcsUiOnComboChanged},
+					.callback = on_target_fps_changed,
+				});
+
+				ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "HDR");
+
+				const ecs_entity_t hdr = ui_combo(iter->stage, row, "Hdr",
+					ecs_items("SDR", "SDR (linear)", "HDR", "HDR10"),
+					(Sint32) row_height, (vector2f_t){.x = 140.F, .y = 160.F}
+				);
+
+				ui_label(iter->stage, row, nullptr, UI_TEXT_ALIGN_MIDDLE_LEFT, "VSync");
+
+				const ecs_entity_t vsync = ui_combo(iter->stage, row, "Vsync",
+					ecs_items("VSync", "Immediate", "Mailbox"),
+					(Sint32) row_height, (vector2f_t){.x = 130.F, .y = 160.F}
+				);
+
+				ecs_observer_init(iter->world, &(ecs_observer_desc_t){
+					.entity = ecs_entity_init(iter->stage, &(ecs_entity_desc_t){
+						.name = "OnHdrChanged",
+					}),
+					.query.terms = {
+						(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .inout = EcsInOut},
+						(ecs_term_t){.id = ecs_singleton_id(EcsGpuDevice), .inout = EcsInOut},
+						(ecs_term_t){.id = EcsUiCombo, .src.id = hdr, .inout = EcsIn},
+						(ecs_term_t){.id = EcsUiCombo, .src.id = vsync, .inout = EcsIn},
+					},
+					.events = {EcsUiOnComboChanged},
+					.callback = on_hdr_vsync_changed,
+				});
+			}
 		}
 	}
 }
