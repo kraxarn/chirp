@@ -11,7 +11,6 @@
 #include "ecs/events.h"
 #include "ecs/tags.h"
 #include "ecs/ui.h"
-#include "ui/debugoverlay.h"
 
 #include "flecs.h"
 #include "box3d/box3d.h"
@@ -319,7 +318,7 @@ static void build_ui(ecs_iter_t *iter)
 	constexpr float left_w = 350.F;
 
 	nk_rect_t bounds = {
-		.x = left_w + (padding * 2),
+		.x = padding,
 		.y = padding,
 		.w = left_w,
 		.h = 195.F,
@@ -444,7 +443,7 @@ static void build_ui(ecs_iter_t *iter)
 
 		bounds = (nk_rect_t){
 			.x = 1280 - width - padding,
-			.y = (padding * 3) + 40.F + 150.F,
+			.y = padding,
 			.w = width,
 			.h = 40.F,
 		};
@@ -725,30 +724,6 @@ static void update_input_window(ecs_iter_t *iter)
 
 static void init_debug_overlay(ecs_world_t *stage)
 {
-	const ecs_entity_t entity_draw_ui = ecs_entity_init(stage, &(ecs_entity_desc_t){
-		.name = "DrawUi",
-	});
-	ecs_add_id(stage, entity_draw_ui, ecs_phase(Update));
-
-	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
-		.entity = entity_draw_ui,
-		.query.terms = {
-			(ecs_term_t){.id = ecs_singleton_id(EcsNkContext), .inout = EcsIn},
-			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsIn},
-			(ecs_term_t){.id = EcsPhysicsBody, .src.name = "$plr_bdy", .inout = EcsIn},
-			(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .inout = EcsInOut},
-			(ecs_term_t){.id = ecs_singleton_id(EcsTimeStats), .inout = EcsIn},
-			(ecs_term_t){.id = ecs_singleton_id(EcsInput), .inout = EcsIn},
-			(ecs_term_t){
-				.first.id = EcsPredEq,
-				.src.name = "$plr_bdy",
-				.second = (ecs_term_ref_t){.id = EcsIsName, .name = "Player"},
-				.inout = EcsInOutNone,
-			},
-		},
-		.callback = draw_debug_overlay,
-	});
-
 	ecs_observer_init(ecs_world(), &(ecs_observer_desc_t){
 		.query.terms = {
 			(ecs_term_t){.id = ecs_singleton_id(EcsInit), .inout = EcsInOutNone},
