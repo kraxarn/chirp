@@ -739,12 +739,15 @@ static void init_debug_overlay(ecs_world_t *stage)
 	});
 	ecs_add_id(stage, entity_update_debug_window, ecs_phase(Update));
 
+	const ecs_entity_t player = ecs_lookup(stage, "Player");
+
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_debug_window,
-		.query.expr =
-		"[in] chirp.config.TimeStats(chirp.config.TimeStats),"
-		"[in] chirp.Camera(chirp.Camera),"
-		"[in] chirp.PhysicsBody(Player),",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsTimeStats), .inout = EcsIn},
+			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsIn},
+			(ecs_term_t){.id = EcsPhysicsBody, .src.id = player, .inout = EcsIn},
+		},
 		.callback = update_debug_window,
 	});
 
@@ -756,8 +759,9 @@ static void init_debug_overlay(ecs_world_t *stage)
 
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_stats_window,
-		.query.expr =
-		"[in] flecs.stats.WorldSummary($world_summary),",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_id(EcsWorldSummary), .inout = EcsIn},
+		},
 		.callback = update_stats_window,
 	});
 #endif
@@ -769,8 +773,9 @@ static void init_debug_overlay(ecs_world_t *stage)
 
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_input_window,
-		.query.expr =
-		"[in] chirp.Input(chirp.Input),",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsInput), .inout = EcsIn},
+		},
 		.callback = update_input_window,
 	});
 }
@@ -810,10 +815,11 @@ static void update_player_movement(ecs_iter_t *iter)
 		return;
 	}
 
-	const b3BodyId body_id = *ecs_field(iter, b3BodyId, 1);
-	const camera_t *camera = ecs_field(iter, camera_t, 3);
-	const input_t input = *ecs_field(iter, input_t, 4);
-	const physics_config_t physics_config = *ecs_field(iter, physics_config_t, 5);
+	const camera_t *camera = ecs_field(iter, camera_t, 1);
+	const input_t input = *ecs_field(iter, input_t, 2);
+	const physics_config_t physics_config = *ecs_field(iter, physics_config_t, 3);
+
+	const b3BodyId body_id = *ecs_field(iter, b3BodyId, 4);
 
 	const b3Vec3 velocity = b3Body_GetLinearVelocity(body_id);
 
@@ -881,9 +887,10 @@ static void update_player_shoot(ecs_iter_t *iter)
 		return;
 	}
 
-	const vector3f_t position = *ecs_field(iter, vector3f_t, 2);
-	const b3WorldId world_id = *ecs_field(iter, b3WorldId, 4);
-	const camera_t *camera = ecs_field(iter, camera_t, 5);
+	const b3WorldId world_id = *ecs_field(iter, b3WorldId, 2);
+	const camera_t *camera = ecs_field(iter, camera_t, 3);
+
+	const vector3f_t position = *ecs_field(iter, vector3f_t, 4);
 
 	const ecs_entity_t entity = ecs_new(iter->stage);
 	ecs_set_id(iter->stage, entity, prefab_model("bullet"));
@@ -918,8 +925,8 @@ static void update_player_shoot(ecs_iter_t *iter)
 
 static void update_camera_position(ecs_iter_t *iter)
 {
-	const b3BodyId body_id = *ecs_field(iter, b3BodyId, 0);
-	camera_t *camera = ecs_field(iter, camera_t, 2);
+	camera_t *camera = ecs_field(iter, camera_t, 0);
+	const b3BodyId body_id = *ecs_field(iter, b3BodyId, 1);
 
 	const b3Vec3 player_position = b3Body_GetPosition(body_id);
 	const vector3f_t camera_dir = vector3f_sub(camera->target, camera->position);
@@ -932,7 +939,7 @@ static void update_weapon_projection(ecs_iter_t *iter)
 	const camera_t *camera = ecs_field(iter, camera_t, 0);
 	vector3f_t *position = ecs_field(iter, vector3f_t, 1);
 	vector3f_t *rotation = ecs_field(iter, vector3f_t, 2);
-	projection_t *projection = ecs_field(iter, projection_t, 6);
+	projection_t *projection = ecs_field(iter, projection_t, 5);
 
 	const vector3f_t forward_n = vector3f_normalize(vector3f_sub(camera->target, camera->position));
 	const vector3f_t right_n = vector3f_normalize(vector3f_cross(forward_n, camera->up));
@@ -961,10 +968,11 @@ static void init_player_input(ecs_world_t *stage)
 
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_camera_rotation,
-		.query.expr =
-		"[inout] chirp.Window(chirp.Window),"
-		"[in]    chirp.Input(chirp.Input),"
-		"[inout] chirp.Camera(chirp.Camera)",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .inout = EcsInOut},
+			(ecs_term_t){.id = ecs_singleton_id(EcsInput), .inout = EcsIn},
+			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsInOut},
+		},
 		.callback = update_camera_rotation,
 	});
 
@@ -973,15 +981,17 @@ static void init_player_input(ecs_world_t *stage)
 	});
 	ecs_add_id(stage, entity_update_player_movement, ecs_phase(Update));
 
+	const ecs_entity_t player = ecs_lookup(stage, "Player");
+
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_player_movement,
-		.query.expr =
-		"[inout] chirp.Window(chirp.Window),"
-		"[in]    chirp.PhysicsBody($player),"
-		"[none]  $player == \"Player\","
-		"[in]    chirp.Camera(chirp.Camera),"
-		"[in]    chirp.Input(chirp.Input),"
-		"[in]    chirp.PhysicsConfig(chirp.PhysicsConfig)",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .inout = EcsInOut},
+			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsIn},
+			(ecs_term_t){.id = ecs_singleton_id(EcsInput), .inout = EcsIn},
+			(ecs_term_t){.id = ecs_singleton_id(EcsPhysicsConfig), .inout = EcsIn},
+			(ecs_term_t){.id = EcsPhysicsBody, .src.id = player, .inout = EcsIn},
+		},
 		.callback = update_player_movement,
 	});
 
@@ -990,15 +1000,17 @@ static void init_player_input(ecs_world_t *stage)
 	});
 	ecs_add_id(stage, entity_update_player_shoot, ecs_phase(Update));
 
+	const ecs_entity_t blaster = ecs_lookup(stage, "Blaster");
+
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_player_shoot,
-		.query.expr =
-		"[inout] chirp.Window(chirp.Window),"
-		"[in]    chirp.Input(chirp.Input),"
-		"[in]    chirp.Position($blaster),"
-		"[none]  $blaster == \"Blaster\","
-		"[inout] chirp.PhysicsWorld(chirp.PhysicsWorld),"
-		"[in]    chirp.Camera(chirp.Camera)",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .inout = EcsInOut},
+			(ecs_term_t){.id = ecs_singleton_id(EcsInput), .inout = EcsIn},
+			(ecs_term_t){.id = ecs_singleton_id(EcsPhysicsWorld), .inout = EcsIn},
+			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsIn},
+			(ecs_term_t){.id = EcsPosition, .src.id = blaster, .inout = EcsIn},
+		},
 		.callback = update_player_shoot,
 	});
 
@@ -1009,10 +1021,10 @@ static void init_player_input(ecs_world_t *stage)
 
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_camera_position,
-		.query.expr =
-		"[in]    chirp.PhysicsBody($player),"
-		"[none]  $player == \"Player\","
-		"[inout] chirp.Camera(chirp.Camera)",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsInOut},
+			(ecs_term_t){.id = EcsPhysicsBody, .src.id = player, .inout = EcsInOut},
+		},
 		.callback = update_camera_position,
 	});
 
@@ -1023,14 +1035,14 @@ static void init_player_input(ecs_world_t *stage)
 
 	ecs_system_init(ecs_world(), &(ecs_system_desc_t){
 		.entity = entity_update_weapon_projection,
-		.query.expr =
-		"[in]    chirp.Camera(chirp.Camera),"
-		"[inout] chirp.Position($this),"
-		"[inout] chirp.Rotation($this),"
-		"[none]  $this == \"Blaster\","
-		"[none]  ChildOf($model, $this),"
-		"[none]  ChildOf($node, $model),"
-		"[inout] chirp.Projection($node)",
+		.query.terms = {
+			(ecs_term_t){.id = ecs_singleton_id(EcsCamera), .inout = EcsIn},
+			(ecs_term_t){.id = EcsPosition, .src.id = blaster, .inout = EcsInOut},
+			(ecs_term_t){.id = EcsRotation, .src.id = blaster, .inout = EcsInOut},
+			(ecs_term_t){.id = ecs_pair(EcsChildOf, blaster), .src.name = "$model", .inout = EcsInOutNone},
+			(ecs_term_t){.first.id = EcsChildOf, .second.name = "$model", .src.name = "$node", .inout = EcsInOutNone},
+			(ecs_term_t){.id = EcsProjection, .src.name = "$node", .inout = EcsInOut},
+		},
 		.callback = update_weapon_projection,
 	});
 }
