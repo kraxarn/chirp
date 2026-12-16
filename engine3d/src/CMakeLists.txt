@@ -7,6 +7,7 @@ target_sources(${EXEC_NAME} PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}/ecs.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/engineconfig.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/game.c"
+	"${CMAKE_CURRENT_SOURCE_DIR}/gameloader.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/gpudevicedriver.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/gpudriver.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/gpushaderformat.c"
