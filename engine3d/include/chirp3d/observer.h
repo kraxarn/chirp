@@ -7,9 +7,11 @@
 extern "C" {
 #endif
 
+#include "chirp3d/entity.h"
+#include "chirp3d/iter.h"
+
 typedef struct chirp_observer_builder chirp_observer_builder_t;
 typedef struct chirp_observer_with_builder chirp_observer_with_builder_t;
-typedef struct chirp_iter chirp_iter_t;
 
 typedef chirp_observer_builder_t (*chirp_observer_create_func_t)(const char *name);
 typedef chirp_observer_builder_t (*chirp_observer_event_func_t)(chirp_entity_t event);
@@ -19,7 +21,6 @@ typedef chirp_observer_builder_t (*chirp_observer_with_build_func_t)();
 typedef void (*chirp_observer_callback_t)(chirp_iter_t iter);
 typedef chirp_observer_builder_t (*chirp_observer_callback_func_t)(chirp_observer_callback_t callback);
 typedef chirp_entity_t (*chirp_observer_build_func_t)();
-
 
 typedef struct chirp_observer_builder
 {

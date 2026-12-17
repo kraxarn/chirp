@@ -1,4 +1,5 @@
 add_subdirectory(ecs)
+add_subdirectory(game)
 
 target_sources(${EXEC_NAME} PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}/args.c"
