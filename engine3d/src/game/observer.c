@@ -33,6 +33,7 @@ static bool term_is_valid(const ecs_term_t *term)
 
 static chirp_observer_builder_t observer_create(const char *name)
 {
+	// TODO: Could be created from a system
 	world = ecs_get_stage(ecs_world(), 0);
 
 	observer_desc = (ecs_observer_desc_t){

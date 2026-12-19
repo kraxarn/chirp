@@ -1,0 +1,43 @@
+#ifndef chirp3d_system_h
+#define chirp3d_system_h
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "chirp3d/entity.h"
+#include "chirp3d/iter.h"
+
+typedef struct chirp_system_builder chirp_system_builder_t;
+typedef struct chirp_system_with_builder chirp_system_with_builder_t;
+
+typedef chirp_system_builder_t (*chirp_system_create_func_t)(const char *name);
+typedef chirp_system_with_builder_t (*chirp_system_with_func_t)(chirp_component_t component);
+typedef void (*chirp_system_callback_t)(chirp_iter_t iter);
+typedef chirp_system_builder_t (*chirp_system_callback_func_t)(chirp_system_callback_t callback);
+typedef chirp_entity_t (*chirp_system_build_func_t)();
+typedef chirp_system_builder_t (*chirp_system_with_build_func_t)();
+
+typedef chirp_system_with_builder_t (*chirp_system_with_singleton_t)();
+
+typedef struct chirp_system_builder
+{
+	chirp_system_with_func_t with;         // Add component to filter
+	chirp_system_callback_func_t callback; // Set callback function
+	chirp_system_build_func_t build;       // Build system
+} chirp_system_builder_t;
+
+typedef struct chirp_system_with_builder
+{
+	chirp_system_with_singleton_t singleton; // Load component from itself
+
+	chirp_system_with_build_func_t read;       // Build term as read-only
+	chirp_system_with_build_func_t write;      // Build term as write-only
+	chirp_system_with_build_func_t read_write; // Build term as read-write
+} chirp_system_with_builder_t;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif //CHIRP_SYSTEM_H
