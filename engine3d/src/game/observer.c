@@ -3,6 +3,7 @@
 #include "chirp3d/entity.h"
 #include "chirp3d/iter.h"
 #include "chirp3d/term.h"
+#include "chirp3d/private/term.h"
 
 #include "flecs.h"
 #include "chirp/ecs.h"
@@ -57,32 +58,6 @@ static void *iter_component(const chirp_component_t component, const size_t size
 	return nullptr;
 }
 
-[[nodiscard]]
-static ecs_inout_kind_t get_inout(const chirp_term_access_t access)
-{
-	switch (access)
-	{
-		case ACCESS_NONE: return EcsInOutNone;
-		case ACCESS_READ: return EcsIn;
-		case ACCESS_WRITE: return EcsOut;
-		case ACCESS_READ_WRITE: return EcsInOut;
-		default: return -1;
-	}
-}
-
-[[nodiscard]]
-static ecs_term_t create_term(const chirp_term_t term)
-{
-	return (ecs_term_t){
-		.id = term.id,
-		.src = (ecs_term_ref_t){
-			.id = term.src.id,
-			.name = term.src.name,
-		},
-		.inout = get_inout(term.access),
-	};
-}
-
 static chirp_entity_t observer_create(const char *name,
 	const chirp_observer_callback_t callback,
 	const chirp_event_t event, chirp_terms_t terms)
@@ -111,7 +86,7 @@ static chirp_entity_t observer_create(const char *name,
 			break;
 		}
 
-		desc.query.terms[i] = create_term(terms[i]);
+		desc.query.terms[i] = term_create(terms[i]);
 	}
 
 	return ecs_observer_init(ecs_world(), &desc);
