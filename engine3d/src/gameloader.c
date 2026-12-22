@@ -1,8 +1,6 @@
 #include "gameloader.h"
 #include "chirp3d.h"
 #include "chirp3d/entity.h"
-#include "game/observer.h"
-#include "game/system.h"
 
 #include "flecs.h"
 #include "chirp/ecs.h"

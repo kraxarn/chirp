@@ -1,5 +1,4 @@
 #include "chirp3d/system.h"
-#include "game/system.h"
 #include "ecs.h"
 #include "chirp3d/entity.h"
 #include "chirp3d/iter.h"
