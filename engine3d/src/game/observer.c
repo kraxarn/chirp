@@ -1,5 +1,5 @@
 #include "chirp3d/observer.h"
-#include "gameloader.h"
+#include "chirp3d/private/observer.h"
 #include "chirp3d/entity.h"
 #include "chirp3d/iter.h"
 #include "chirp3d/term.h"

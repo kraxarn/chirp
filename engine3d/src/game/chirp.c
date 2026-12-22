@@ -1,12 +1,13 @@
-#include "gameloader.h"
+#include "chirp3d/private/chirp.h"
 #include "chirp3d.h"
 #include "chirp3d/entity.h"
+#include "chirp3d/private/observer.h"
+#include "chirp3d/private/system.h"
 
 #include "flecs.h"
 #include "chirp/ecs.h"
 
-#include <assert.h>
-#undef static_assert
+#include "chirp/compat.h"
 
 static_assert(sizeof(chirp_entity_t) == sizeof(ecs_entity_t));
 static_assert(sizeof(chirp_component_t) == sizeof(ecs_id_t));
