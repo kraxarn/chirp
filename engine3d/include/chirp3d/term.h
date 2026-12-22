@@ -7,6 +7,8 @@
 extern "C" {
 #endif
 
+constexpr size_t chirp_max_terms = 32;
+
 typedef enum chirp_term_type
 {
 	TERM_COMPONENT, // Component from any entity
@@ -37,6 +39,8 @@ typedef struct chirp_term
 
 	chirp_term_access_t access;
 } chirp_term_t;
+
+typedef chirp_term_t chirp_terms_t[chirp_max_terms];
 
 #define chirp_component(component, mode)	\
 	(chirp_term_t){.id = (component), .access = (mode)}
