@@ -1,4 +1,5 @@
 #include "chirp3d/observer.h"
+#include "gameloader.h"
 #include "chirp3d/entity.h"
 #include "chirp3d/iter.h"
 #include "chirp3d/term.h"
@@ -12,8 +13,6 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_properties.h>
 #include <SDL3/SDL_stdinc.h>
-
-static ecs_world_t *world;
 
 static chirp_iter_t chirp_iter;
 static ecs_iter_t *ecs_iter;
