@@ -14,13 +14,12 @@
 #include <SDL3/SDL_properties.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "chirp/compat.h"
+
 static chirp_iter_t chirp_iter;
 static ecs_iter_t *ecs_iter;
 
 static SDL_PropertiesID callbacks;
-
-#include <assert.h>
-#undef static_assert
 
 static_assert(FLECS_TERM_COUNT_MAX == chirp_max_terms);
 
