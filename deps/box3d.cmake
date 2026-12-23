@@ -4,6 +4,9 @@ FetchContent_Declare(box3d
 	GIT_REPOSITORY https://github.com/erincatto/box3d.git
 	# Box3D is tagged, but still very experimental, so use latest commit for now
 	GIT_TAG 336263320469e5e9febfe18697ab562488f7e97a
+	# C++ support is only required for samples
+	PATCH_COMMAND git apply "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/box3d_cxx.patch"
+	UPDATE_DISCONNECTED ON
 )
 
 set(BOX3D_SANITIZE OFF)

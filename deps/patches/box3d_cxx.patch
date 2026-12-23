@@ -1,0 +1,12 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -4,7 +4,7 @@ project(box3d
+ 	VERSION 0.1.0
+ 	DESCRIPTION "A 3D physics engine for games"
+ 	HOMEPAGE_URL "https://box2d.org"
+-	LANGUAGES C CXX
++	LANGUAGES C
+ )
+ 
+ # stuff to help debug cmake
