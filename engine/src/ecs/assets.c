@@ -83,7 +83,7 @@ static void create_assets(ecs_iter_t *iter)
 	);
 
 #ifdef SDL_PLATFORM_EMSCRIPTEN
-	ecs_set_error("Assets error", "No game found");
+	ecs_set_error(iter->stage, "Assets error", "No game found");
 #else
 	const SDL_DialogFileFilter filters[] = {
 		(SDL_DialogFileFilter){
