@@ -30,7 +30,16 @@ jobs:
             arch: amd64
             build-sdl: false
 
+          - os: ubuntu-latest
+            container: alpine:latest
+            compiler: gcc-musl
+            arch: amd64
+
     steps:
+      - name: Install Checkout Dependencies
+        if: ${{ startsWith(matrix.container, 'alpine') }}
+        run: apk update && apk add git
+
       - uses: actions/checkout@v7
 
       - name: Set up clang
@@ -42,7 +51,11 @@ jobs:
           cc: '1'
 
       - name: Install SDL3
-        if: ${{ !matrix.build-sdl }}
+        if: ${{ startsWith(matrix.container, 'alpine') }}
+        run: apk add build-base cmake sdl3-dev
+
+      - name: Install SDL3
+        if: ${{ !matrix.build-sdl && matrix.container == '' }}
         run: sudo apt update && sudo apt install -y build-essential make pkg-config cmake libsdl3-dev
 
       # https://wiki.libsdl.org/SDL3/README-linux
