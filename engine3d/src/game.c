@@ -223,7 +223,7 @@ static ecs_entity_t ui_label(ecs_world_t *world, const ecs_entity_t parent,
 	ui_label_t label = {.align = align};
 
 	va_list args = {};
-	va_start(args);
+	va_start(args, fmt);
 	{
 		SDL_vsnprintf(label.text, ui_label_max_length, fmt, args);
 	}
@@ -240,7 +240,7 @@ static int ui_label_set_text(ui_label_t *label, const char *fmt, ...)
 	int result;
 
 	va_list args = {};
-	va_start(args);
+	va_start(args, fmt);
 	{
 		result = SDL_vsnprintf(label->text, ui_label_max_length, fmt, args);
 	}
