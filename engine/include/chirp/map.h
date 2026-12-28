@@ -5,7 +5,12 @@
 
 #include <stddef.h>
 
+// TODO: Probably remove this and make map_key explicit
+
 typedef SDL_PropertiesID map_t;
+
+// Not defined on musl
+typedef typeof(nullptr) nullptr_t;
 
 #define map_create   SDL_CreateProperties
 #define map_destroy  SDL_DestroyProperties
