@@ -40,7 +40,7 @@ static void begin_render(ecs_iter_t *iter)
 	*command_buffer = SDL_AcquireGPUCommandBuffer(device);
 	if (*command_buffer == nullptr)
 	{
-		ecs_set_error("Command buffer error", SDL_GetError());
+		ecs_set_error(iter->stage, "Command buffer error", SDL_GetError());
 		return;
 	}
 
@@ -56,7 +56,7 @@ static void begin_render(ecs_iter_t *iter)
 	if (!SDL_WaitAndAcquireGPUSwapchainTexture(*command_buffer, window,
 		swapchain_texture, &swapchain_texture_width, &swapchain_texture_height))
 	{
-		ecs_set_error("Swapchain texture error", SDL_GetError());
+		ecs_set_error(iter->stage, "Swapchain texture error", SDL_GetError());
 		SDL_CancelGPUCommandBuffer(*command_buffer);
 		return;
 	}
@@ -211,7 +211,8 @@ static void end_render(ecs_iter_t *iter)
 
 	if (command_buffer == nullptr)
 	{
-		ecs_set_error("Render error", "Can't end rendering before starting it");
+		ecs_set_error(iter->stage, "Render error",
+			"Can't end rendering before starting it");
 		return;
 	}
 
@@ -228,7 +229,7 @@ static void end_render(ecs_iter_t *iter)
 
 	if (!SDL_SubmitGPUCommandBuffer(command_buffer))
 	{
-		ecs_set_error("Render error", SDL_GetError());
+		ecs_set_error(iter->stage, "Render error", SDL_GetError());
 	}
 }
 

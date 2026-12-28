@@ -18,7 +18,7 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_stdinc.h>
 
-static void init_physics([[maybe_unused]] ecs_iter_t *iter)
+static void init_physics(ecs_iter_t *iter)
 {
 	// TODO: Currently broken
 #ifdef SDL_PLATFORM_EMSCRIPTEN
@@ -33,7 +33,7 @@ static void init_physics([[maybe_unused]] ecs_iter_t *iter)
 	b3WorldId world = {0};
 	if (!physics_create(workers, &world))
 	{
-		ecs_set_error("Physics error", SDL_GetError());
+		ecs_set_error(iter->stage, "Physics error", SDL_GetError());
 		return;
 	}
 

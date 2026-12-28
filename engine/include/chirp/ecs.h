@@ -39,7 +39,8 @@ void ecs_destroy_default();
 [[nodiscard]]
 ecs_world_t *ecs_world();
 
-ecs_entity_t ecs_set_error(const char *title, const char *message);
+ecs_entity_t ecs_set_error(ecs_world_t *world,
+	const char *title, const char *message);
 
 void ecs_add_assets();
 void ecs_add_input();

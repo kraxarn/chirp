@@ -14,38 +14,50 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_stdinc.h>
 
+typedef struct
+{
+	input_t input;
+	ecs_world_t *world;
+} file_dialog_data_t;
+
 #ifndef SDL_PLATFORM_EMSCRIPTEN
 static void on_file_opened(void *userdata,
 	const char *const *filelist, [[maybe_unused]] int filter)
 {
+	const file_dialog_data_t *data = userdata;
+
 	if (filelist == nullptr)
 	{
-		ecs_set_error("Assets error", SDL_GetError());
+		ecs_set_error(data->world, "Assets error", SDL_GetError());
+		SDL_free(userdata);
 		return;
 	}
 
 	if (filelist[0] == nullptr)
 	{
-		ecs_set_error("Assets error", "No game found");
+		ecs_set_error(data->world, "Assets error", "No game found");
+		SDL_free(userdata);
 		return;
 	}
 
 	assets_t assets;
-	if (assets_create(filelist[0], *(const input_t*) userdata, &assets))
+	if (assets_create(filelist[0], data->input, &assets))
 	{
 		ecs_set_id(ecs_world(), ecs_singleton(EcsAssets),
 			sizeof(assets_t), &assets);
 
+		SDL_free(userdata);
 		return;
 	}
 
-	ecs_set_error("Assets error", SDL_GetError());
+	ecs_set_error(data->world, "Assets error", SDL_GetError());
+	SDL_free(userdata);
 }
 #endif
 
 static void create_assets(ecs_iter_t *iter)
 {
-	const input_t *input = ecs_field(iter, input_t, 0);
+	const input_t input = *ecs_field(iter, input_t, 0);
 
 	const char *base_path = SDL_GetBasePath();
 	const size_t path_len = SDL_strlen(base_path) + SDL_arraysize("assets.nest") + 1;
@@ -54,7 +66,7 @@ static void create_assets(ecs_iter_t *iter)
 	SDL_strlcat(path, "assets.nest", path_len);
 
 	assets_t assets;
-	if (assets_create(path, *input, &assets))
+	if (assets_create(path, input, &assets))
 	{
 		SDL_free(path);
 
@@ -80,7 +92,11 @@ static void create_assets(ecs_iter_t *iter)
 		},
 	};
 
-	SDL_ShowOpenFileDialog(on_file_opened, (void*) input, nullptr,
+	file_dialog_data_t *data = SDL_malloc(sizeof(file_dialog_data_t));
+	data->input = input;
+	data->world = iter->stage;
+
+	SDL_ShowOpenFileDialog(on_file_opened, data, nullptr,
 		filters, SDL_arraysize(filters), nullptr, false);
 #endif
 }

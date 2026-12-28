@@ -437,7 +437,7 @@ static void add_modules()
 #endif
 }
 
-static void init_ecs([[maybe_unused]] ecs_iter_t *iter)
+static void init_ecs(ecs_iter_t *iter)
 {
 	ecs_os_api_t os_api = ecs_os_api_create();
 	ecs_os_set_api(&os_api);
@@ -464,7 +464,7 @@ static void init_ecs([[maybe_unused]] ecs_iter_t *iter)
 		constexpr size_t buffer_len = 64;
 		char buffer[buffer_len];
 		SDL_snprintf(buffer, buffer_len, "Unknown threading type '%s'", args->ecs_threading);
-		ecs_set_error("ECS initialisation failed", buffer);
+		ecs_set_error(iter->stage, "ECS initialisation failed", buffer);
 	}
 #endif
 

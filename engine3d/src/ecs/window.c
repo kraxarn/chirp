@@ -35,7 +35,7 @@ static void create_window(ecs_iter_t *iter)
 
 	if (window == nullptr)
 	{
-		ecs_set_error("Window error", SDL_GetError());
+		ecs_set_error(iter->stage, "Window error", SDL_GetError());
 		return;
 	}
 

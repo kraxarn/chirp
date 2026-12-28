@@ -27,7 +27,7 @@ static void create_gpu_device(ecs_iter_t *iter)
 	const SDL_PropertiesID props = SDL_CreateProperties();
 	if (props == 0)
 	{
-		ecs_set_error("Memory error", SDL_GetError());
+		ecs_set_error(iter->stage, "Memory error", SDL_GetError());
 		return;
 	}
 
@@ -49,13 +49,13 @@ static void create_gpu_device(ecs_iter_t *iter)
 	SDL_GPUDevice *device = SDL_CreateGPUDeviceWithProperties(props);
 	if (device == nullptr)
 	{
-		ecs_set_error("GPU error", SDL_GetError());
+		ecs_set_error(iter->stage, "GPU error", SDL_GetError());
 		return;
 	}
 
 	if (!SDL_ClaimWindowForGPUDevice(device, window))
 	{
-		ecs_set_error("Window error", SDL_GetError());
+		ecs_set_error(iter->stage, "Window error", SDL_GetError());
 		SDL_DestroyGPUDevice(device);
 		return;
 	}
@@ -76,7 +76,8 @@ static void enable_vsync(ecs_iter_t *iter)
 	}
 }
 
-static SDL_GPUTexture *create_depth_texture(SDL_GPUDevice *device, const vector2i_t size)
+static SDL_GPUTexture *create_depth_texture(SDL_GPUDevice *device,
+	const vector2i_t size, ecs_world_t *world)
 {
 	const SDL_GPUTextureCreateInfo create_info = {
 		.type = SDL_GPU_TEXTURETYPE_2D,
@@ -92,7 +93,7 @@ static SDL_GPUTexture *create_depth_texture(SDL_GPUDevice *device, const vector2
 	SDL_GPUTexture *depth_texture = SDL_CreateGPUTexture(device, &create_info);
 	if (depth_texture == nullptr)
 	{
-		ecs_set_error("Depth texture error", SDL_GetError());
+		ecs_set_error(world, "Depth texture error", SDL_GetError());
 		return nullptr;
 	}
 
@@ -107,11 +108,11 @@ static void set_depth_texture(ecs_iter_t *iter)
 	vector2i_t size;
 	if (!SDL_GetWindowSize(window, &size.x, &size.y))
 	{
-		ecs_set_error("Window error", SDL_GetError());
+		ecs_set_error(iter->stage, "Window error", SDL_GetError());
 		return;
 	}
 
-	SDL_GPUTexture *depth_texture = create_depth_texture(device, size);
+	SDL_GPUTexture *depth_texture = create_depth_texture(device, size, iter->stage);
 	if (depth_texture == nullptr)
 	{
 		return;
@@ -146,7 +147,7 @@ static void load_default_shaders(ecs_iter_t *iter)
 			break;
 
 		default:
-			ecs_set_error("Shader error", SDL_GetError());
+			ecs_set_error(iter->stage, "Shader error", SDL_GetError());
 			return;
 	}
 
@@ -155,7 +156,7 @@ static void load_default_shaders(ecs_iter_t *iter)
 
 	if (vertex_shader == nullptr)
 	{
-		ecs_set_error("Shader error", SDL_GetError());
+		ecs_set_error(iter->stage, "Shader error", SDL_GetError());
 		return;
 	}
 
@@ -164,7 +165,7 @@ static void load_default_shaders(ecs_iter_t *iter)
 
 	if (fragment_shader == nullptr)
 	{
-		ecs_set_error("Shader error", SDL_GetError());
+		ecs_set_error(iter->stage, "Shader error", SDL_GetError());
 		return;
 	}
 
@@ -256,7 +257,7 @@ static void create_default_pipeline(ecs_iter_t *iter)
 
 	if (pipeline == nullptr)
 	{
-		ecs_set_error("Pipeline error", SDL_GetError());
+		ecs_set_error(iter->stage, "Pipeline error", SDL_GetError());
 		return;
 	}
 
@@ -276,7 +277,7 @@ static void resize_depth_texture(ecs_iter_t *iter)
 	SDL_GPUTexture **depth_texture = ecs_field(iter, SDL_GPUTexture*, 2);
 
 	SDL_ReleaseGPUTexture(device, *depth_texture);
-	*depth_texture = create_depth_texture(device, size);
+	*depth_texture = create_depth_texture(device, size, iter->stage);
 }
 
 void ecs_add_gpu()

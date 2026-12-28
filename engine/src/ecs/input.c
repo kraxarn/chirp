@@ -7,12 +7,12 @@
 
 #include <SDL3/SDL_error.h>
 
-static void create_input([[maybe_unused]] ecs_iter_t *iter)
+static void create_input(ecs_iter_t *iter)
 {
 	input_t input;
 	if (!input_create(&input))
 	{
-		ecs_set_error("Input error", SDL_GetError());
+		ecs_set_error(iter->stage, "Input error", SDL_GetError());
 		return;
 	}
 
