@@ -18,8 +18,14 @@ jobs:
       - name: Build
         run: cmake --build build --target chirp3d
 
+      - name: Pack IPA
+        run: |
+          mkdir Payload
+          cp -R build/engine3d/chirp3d.app Payload/
+          zip -9rX chirp3d.ipa Payload
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: chirp3d-ios-arm64
-          path: ${{runner.workspace}}/chirp/build/engine3d/chirp3d.app
+          path: chirp3d.ipa
