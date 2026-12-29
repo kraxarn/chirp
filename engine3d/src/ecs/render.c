@@ -356,7 +356,7 @@ void ecs_add_render()
 				(ecs_term_t){.id = ecs_singleton_id(EcsGpuCommandBuffer), .inout = EcsIn},
 				(ecs_term_t){.id = ecs_singleton_id(EcsSwapchainTexture), .oper = EcsOptional, .inout = EcsIn},
 				(ecs_term_t){.id = ecs_singleton_id(EcsNkContext), .oper = EcsOptional, .inout = EcsInOut},
-				(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .oper = EcsOptional, .inout = EcsIn},
+				(ecs_term_t){.id = ecs_singleton_id(EcsWindow), .inout = EcsIn},
 			},
 			.callback = end_render,
 		});
