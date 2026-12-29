@@ -1,8 +1,14 @@
 include(FetchContent)
 
+set(SDL_GIT_TAG release-3.4.20)
+if (EMSCRIPTEN)
+	# Testing WebGPU support
+	set(SDL_GIT_TAG preview-3.5.2)
+endif ()
+
 FetchContent_Declare(sdl
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-	GIT_TAG preview-3.5.2
+	GIT_TAG ${SDL_GIT_TAG}
 )
 
 option(USE_VENDORED_SDL "Force vendored SDL, even if available in system" OFF)
