@@ -28,4 +28,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: chirp3d-ios-arm64
+          archive: false
           path: chirp3d.ipa
