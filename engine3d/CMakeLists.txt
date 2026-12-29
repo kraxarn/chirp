@@ -6,6 +6,13 @@ else ()
 	add_executable(${EXEC_NAME})
 endif ()
 
+if (EMSCRIPTEN)
+	# WebGPU support
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -s DEFAULT_TO_CXX")
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -s ASYNCIFY")
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -s ASYNCIFY_STACK_SIZE=16384")
+endif ()
+
 add_subdirectory(src)
 
 target_include_directories(${EXEC_NAME} PRIVATE

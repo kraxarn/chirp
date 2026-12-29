@@ -76,6 +76,13 @@ static SDL_GPUGraphicsPipeline *create_pipeline(SDL_Window *window, SDL_GPUDevic
 			fragment_source = res_shader_nkui_frag_dxil();
 			break;
 
+#ifdef SDL_GPU_SHADERFORMAT_WGSL
+		case SDL_GPU_SHADERFORMAT_WGSL:
+			vertex_source = res_shader_nkui_vert_wgsl();
+			fragment_source = res_shader_nkui_frag_wgsl();
+			break;
+#endif
+
 		default:
 			SDL_SetError("No shader");
 			return nullptr;

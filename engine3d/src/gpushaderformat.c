@@ -5,8 +5,8 @@
 
 const char *shader_format_names(SDL_GPUDevice *device)
 {
-	// "invalid, private, spir-v, dxbc, dxil, msl, metallib"
-	constexpr size_t shader_format_names_len = 52;
+	// "invalid, private, spir-v, dxbc, dxil, msl, metallib, wgsl"
+	constexpr size_t shader_format_names_len = 58;
 
 	static char shader_format_names[shader_format_names_len];
 
@@ -42,6 +42,13 @@ const char *shader_format_names(SDL_GPUDevice *device)
 	{
 		SDL_strlcat(shader_format_names, "metallib, ", shader_format_names_len);
 	}
+
+#ifdef SDL_GPU_SHADERFORMAT_WGSL
+	if ((shader_format & SDL_GPU_SHADERFORMAT_WGSL) > 0)
+	{
+		SDL_strlcat(shader_format_names, "wgsl, ", shader_format_names_len);
+	}
+#endif
 
 	shader_format_names[SDL_strlen(shader_format_names) - 2] = '\0';
 	return shader_format_names;

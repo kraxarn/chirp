@@ -33,6 +33,16 @@ static const Uint8 shader_default_frag_spv[] =
 #embed SHADER_DEFAULT_FRAG_SPV_PATH
 };
 
+static const Uint8 shader_default_vert_wgsl[] =
+{
+#embed SHADER_DEFAULT_VERT_WGSL_PATH
+};
+
+static const Uint8 shader_default_frag_wgsl[] =
+{
+#embed SHADER_DEFAULT_FRAG_WGSL_PATH
+};
+
 static const Uint8 shader_nkui_vert_dxil[] =
 {
 #embed SHADER_NKUI_VERT_DXIL_PATH
@@ -61,6 +71,16 @@ static const Uint8 shader_nkui_vert_spv[] =
 static const Uint8 shader_nkui_frag_spv[] =
 {
 #embed SHADER_NKUI_FRAG_SPV_PATH
+};
+
+static const Uint8 shader_nkui_vert_wgsl[] =
+{
+#embed SHADER_NKUI_VERT_WGSL_PATH
+};
+
+static const Uint8 shader_nkui_frag_wgsl[] =
+{
+#embed SHADER_NKUI_FRAG_WGSL_PATH
 };
 
 SDL_IOStream *res_shader_default_vert_dxil()
@@ -93,6 +113,16 @@ SDL_IOStream *res_shader_default_frag_spv()
 	return SDL_IOFromConstMem(shader_default_frag_spv, sizeof(shader_default_frag_spv));
 }
 
+SDL_IOStream *res_shader_default_vert_wgsl()
+{
+	return SDL_IOFromConstMem(shader_default_vert_wgsl, sizeof(shader_default_vert_wgsl));
+}
+
+SDL_IOStream *res_shader_default_frag_wgsl()
+{
+	return SDL_IOFromConstMem(shader_default_frag_wgsl, sizeof(shader_default_frag_wgsl));
+}
+
 SDL_IOStream *res_shader_nkui_vert_dxil()
 {
 	return SDL_IOFromConstMem(shader_nkui_vert_dxil, sizeof(shader_nkui_vert_dxil));
@@ -121,4 +151,14 @@ SDL_IOStream *res_shader_nkui_vert_spv()
 SDL_IOStream *res_shader_nkui_frag_spv()
 {
 	return SDL_IOFromConstMem(shader_nkui_frag_spv, sizeof(shader_nkui_frag_spv));
+}
+
+SDL_IOStream *res_shader_nkui_vert_wgsl()
+{
+	return SDL_IOFromConstMem(shader_nkui_vert_wgsl, sizeof(shader_nkui_vert_wgsl));
+}
+
+SDL_IOStream *res_shader_nkui_frag_wgsl()
+{
+	return SDL_IOFromConstMem(shader_nkui_frag_wgsl, sizeof(shader_nkui_frag_wgsl));
 }

@@ -40,6 +40,10 @@ static void create_gpu_device(ecs_iter_t *iter)
 	SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, true);
 	SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
 
+#ifdef SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN
+	SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN, true);
+#endif
+
 	// Disable unused features for higher compatibility
 	SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_CLIP_DISTANCE_BOOLEAN, false);
 	SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, true);
@@ -145,6 +149,13 @@ static void load_default_shaders(ecs_iter_t *iter)
 			vertex_source = res_shader_default_vert_dxil();
 			fragment_source = res_shader_default_frag_dxil();
 			break;
+
+#ifdef SDL_GPU_SHADERFORMAT_WGSL
+		case SDL_GPU_SHADERFORMAT_WGSL:
+			vertex_source = res_shader_default_vert_wgsl();
+			fragment_source = res_shader_default_frag_wgsl();
+			break;
+#endif
 
 		default:
 			ecs_set_error(iter->stage, "Shader error", SDL_GetError());

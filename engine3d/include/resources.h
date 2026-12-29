@@ -8,6 +8,8 @@
 [[nodiscard]] SDL_IOStream *res_shader_default_frag_msl();
 [[nodiscard]] SDL_IOStream *res_shader_default_vert_spv();
 [[nodiscard]] SDL_IOStream *res_shader_default_frag_spv();
+[[nodiscard]] SDL_IOStream *res_shader_default_vert_wgsl();
+[[nodiscard]] SDL_IOStream *res_shader_default_frag_wgsl();
 
 [[nodiscard]] SDL_IOStream *res_shader_nkui_vert_dxil();
 [[nodiscard]] SDL_IOStream *res_shader_nkui_frag_dxil();
@@ -15,3 +17,5 @@
 [[nodiscard]] SDL_IOStream *res_shader_nkui_frag_msl();
 [[nodiscard]] SDL_IOStream *res_shader_nkui_vert_spv();
 [[nodiscard]] SDL_IOStream *res_shader_nkui_frag_spv();
+[[nodiscard]] SDL_IOStream *res_shader_nkui_vert_wgsl();
+[[nodiscard]] SDL_IOStream *res_shader_nkui_frag_wgsl();

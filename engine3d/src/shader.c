@@ -22,6 +22,13 @@ SDL_GPUShaderFormat shader_format(SDL_GPUDevice *device)
 		return SDL_GPU_SHADERFORMAT_SPIRV;
 	}
 
+#ifdef SDL_GPU_SHADERFORMAT_WGSL
+	if ((formats & SDL_GPU_SHADERFORMAT_WGSL) > 0)
+	{
+		return SDL_GPU_SHADERFORMAT_WGSL;
+	}
+#endif
+
 	SDL_SetError("Unsupported shader formats: %d", formats);
 	return SDL_GPU_SHADERFORMAT_INVALID;
 }

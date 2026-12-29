@@ -12,6 +12,16 @@ do
 	glslang -V -o "spv/$name.vert.spv" "glsl/$name.vert" || exit 1
 done
 
+# https://github.com/libsdl-org/SDL_shadercross/issues/232
+for name in "${names[@]}"
+do
+	echo "wgsl/$name.frag.wgsl"
+	spv2wgsl < "spv/$name.frag.spv" > "wgsl/$name.frag.wgsl" || exit 1
+
+	echo "wgsl/$name.vert.wgsl"
+	spv2wgsl < "spv/$name.vert.spv" > "wgsl/$name.vert.wgsl" || exit 1
+done
+
 for name in "${names[@]}"
 do
 	for format in "${formats[@]}"

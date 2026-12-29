@@ -7,8 +7,8 @@
 
 const char *gpu_driver_names()
 {
-	// "vulkan, metal, direct3d12"
-	constexpr size_t gpu_drivers_len = 26;
+	// "vulkan, metal, direct3d12, webgpu"
+	constexpr size_t gpu_drivers_len = 34;
 
 	static char gpu_drivers[gpu_drivers_len];
 
