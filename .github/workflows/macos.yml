@@ -28,6 +28,8 @@ jobs:
         run: cmake --build build --target chirp3d chirp_tests
 
       - name: Test
+        # We can't run arm64 tests on x86_64
+        if: ${{ matrix.arch == 'x86_64' }}
         run: ctest --extra-verbose --test-dir build/tests
 
       - name: Upload Artifact
