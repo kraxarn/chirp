@@ -442,8 +442,6 @@ static void init_ecs(ecs_iter_t *iter)
 	ecs_os_api_t os_api = ecs_os_api_create();
 	ecs_os_set_api(&os_api);
 
-	// TODO: Currently broken
-#ifndef SDL_PLATFORM_EMSCRIPTEN
 	const arg_values_t *args = ecs_field(iter, arg_values_t, 1);
 	const Sint32 threads = args->ecs_threads > 0
 		? (Sint32) args->ecs_threads
@@ -466,7 +464,6 @@ static void init_ecs(ecs_iter_t *iter)
 		SDL_snprintf(buffer, buffer_len, "Unknown threading type '%s'", args->ecs_threading);
 		ecs_set_error(iter->stage, "ECS initialisation failed", buffer);
 	}
-#endif
 
 #ifdef FLECS_REST
 	ecs_singleton_set(ecs_world(), EcsRest, {0});
