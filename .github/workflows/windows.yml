@@ -14,11 +14,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2022
             arch: 'x86_64'
             compile-flags: '-march=x86-64'
 
-          - os: windows-latest
+          - os: windows-2022
             arch: 'x86'
             compile-flags: '-march=i686 -m32 -msse2 -mfxsr'
 
