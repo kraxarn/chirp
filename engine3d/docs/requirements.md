@@ -27,7 +27,7 @@ The engine can be compiled without it, and it *should* work.
 * [Intel Arc](https://en.wikipedia.org/wiki/Intel_Arc#Alchemist) / [Intel HD Graphics 530](https://en.wikipedia.org/wiki/Skylake_(microarchitecture)#GPU)
 * [Adreno 500 series](https://en.wikipedia.org/wiki/Adreno#Adreno_500_series)
 
-## macOS 10.14 (Metal)
+## macOS 10.15 (Metal)
 
 * [Nvidia GeForce 600 series](https://en.wikipedia.org/wiki/Metal_(API)#Supported_GPUs)
 * [AMD Radeon HD 7000 series](https://en.wikipedia.org/wiki/Metal_(API)#Supported_GPUs)
