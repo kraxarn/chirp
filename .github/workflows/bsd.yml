@@ -41,11 +41,11 @@ jobs:
 
       - name: Install Dependencies
         if: ${{ matrix.os-type == 'freebsd' }}
-        run: sudo pkg install -y git cmake sdl3
+        run: sudo pkg update && sudo pkg install -y git cmake sdl3
 
       - name: Install Dependencies
         if: ${{ matrix.os-type == 'openbsd' }}
-        run: sudo pkg_add -I git cmake python sdl3
+        run: sudo pkg_add -UI git cmake python sdl3
 
       - name: Install Dependencies
         if: ${{ matrix.os-type == 'netbsd' }}
