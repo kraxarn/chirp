@@ -45,7 +45,7 @@ jobs:
 
       - name: Install Dependencies
         if: ${{ matrix.os-type == 'openbsd' }}
-        run: sudo pkg_add -UI git cmake python sdl3
+        run: sudo pkg_add -UIv git cmake python sdl3
 
       - name: Install Dependencies
         if: ${{ matrix.os-type == 'netbsd' }}
