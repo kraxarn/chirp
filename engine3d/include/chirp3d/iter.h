@@ -9,6 +9,9 @@ extern "C" {
 
 #include "chirp3d/entity.h"
 
+typedef struct chirp_iter chirp_iter_t;
+
+typedef void (*chirp_iter_callback_t)(chirp_iter_t iter);
 typedef void *(*chirp_iter_component_func_t)(chirp_component_t component, size_t size);
 
 typedef struct chirp_iter

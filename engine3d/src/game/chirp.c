@@ -1,6 +1,7 @@
 #include "chirp3d/private/chirp.h"
 #include "chirp3d.h"
 #include "chirp3d/entity.h"
+#include "chirp3d/private/iter.h"
 #include "chirp3d/private/observer.h"
 #include "chirp3d/private/system.h"
 
@@ -26,6 +27,8 @@ static chirp_entity_t entity_lookup(const char *path)
 
 chirp_t chirp_create()
 {
+	chirp_iter_create();
+
 	return (chirp_t){
 		.ecs = (chirp_ecs_t){
 			.entity = entity_create,

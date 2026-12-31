@@ -16,11 +16,8 @@ typedef enum chirp_event
 	EVENT_SET,    // Component data is set for an entity
 } chirp_event_t;
 
-typedef void (*chirp_observer_callback_t)(chirp_iter_t iter);
-
 typedef chirp_entity_t (*chirp_observer_create_func_t)(const char *name,
-	chirp_observer_callback_t callback,
-	chirp_event_t event, chirp_terms_t terms);
+	chirp_iter_callback_t callback, chirp_event_t event, chirp_terms_t terms);
 
 #ifdef __cplusplus
 }
