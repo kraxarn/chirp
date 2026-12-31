@@ -1,10 +1,9 @@
 #pragma once
 
-#include "chirp/map.h"
-
+#include <SDL3/SDL_properties.h>
 #include <SDL3/SDL_stdinc.h>
 
-typedef map_t args_t;
+typedef SDL_PropertiesID args_t;
 
 args_t args_create();
 

@@ -1,12 +1,12 @@
 #pragma once
 
 #include "chirp/input.h"
-#include "chirp/map.h"
 #include "chirp/rendererconfig.h"
 #include "chirp/windowconfig.h"
 
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_mutex.h>
+#include <SDL3/SDL_properties.h>
 
 typedef struct assets
 {
@@ -14,7 +14,7 @@ typedef struct assets
 	SDL_Mutex *read_mutex;
 	window_config_t window_config;
 	renderer_config_t renderer_config;
-	map_t desc;
+	SDL_PropertiesID desc;
 } assets_t;
 
 bool assets_create(const char *path, input_t input, assets_t *assets);

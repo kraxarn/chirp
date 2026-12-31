@@ -1,11 +1,11 @@
 #pragma once
 
 #include "chirp/inputconfig.h"
-#include "chirp/map.h"
 #include "chirp/vector.h"
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_joystick.h>
+#include <SDL3/SDL_properties.h>
 #include <SDL3/SDL_stdinc.h>
 
 static constexpr size_t input_gamepad_count = 4;
@@ -13,19 +13,19 @@ static constexpr size_t input_gamepad_count = 4;
 typedef struct
 {
 	// key -> input state
-	map_t key_map;
+	SDL_PropertiesID key_map;
 
 	// mouse button -> input state
-	map_t button_map;
+	SDL_PropertiesID button_map;
 
 	// gamepad button -> input state
-	map_t gamepad_button_maps[input_gamepad_count];
+	SDL_PropertiesID gamepad_button_maps[input_gamepad_count];
 
 	// gamepad button labels -> input state
-	map_t gamepad_label_maps[input_gamepad_count];
+	SDL_PropertiesID gamepad_label_maps[input_gamepad_count];
 
 	// input name -> input map
-	map_t name_map;
+	SDL_PropertiesID name_map;
 } input_t;
 
 typedef enum : Sint64
