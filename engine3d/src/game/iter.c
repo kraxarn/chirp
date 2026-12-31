@@ -3,6 +3,7 @@
 #include "chirp3d/entity.h"
 
 #include "flecs.h"
+#include "chirp/ecs.h"
 #include "chirp/logcategory.h"
 
 #include <SDL3/SDL_assert.h>
@@ -46,8 +47,13 @@ static void *iter_component(const chirp_component_t component, const size_t size
 		}
 	}
 
-	const char *name = ecs_get_name(ecs_iter->stage, component);
-	SDL_LogWarn(LOG_CATEGORY_SCRIPT, "Component '%s' not in terms", name);
+	const char *system_name = ecs_get_name(ecs_iter->stage, ecs_iter->system);
+	const char *component_name = ecs_get_name(ecs_iter->stage, component);
+
+	char *message = nullptr;
+	SDL_asprintf(&message, "Component '%s' not in terms for '%s'", component_name, system_name);
+	ecs_set_error(ecs_iter->stage, "Invalid query", message);
+	SDL_free(message);
 
 	return nullptr;
 }
