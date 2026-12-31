@@ -160,7 +160,7 @@ static void input_map_cleanup([[maybe_unused]] void *userdata, void *value)
 
 bool input_add(const input_t input, const char *name, const input_config_t config)
 {
-	if (map_contains(input.name_map, name))
+	if (SDL_HasProperty(input.name_map, name))
 	{
 		return SDL_SetError("Property already exists");
 	}
