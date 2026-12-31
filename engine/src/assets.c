@@ -527,7 +527,7 @@ void assets_destroy(const assets_t *assets)
 
 	SDL_CloseIO(assets->stream);
 	SDL_DestroyMutex(assets->read_mutex);
-	map_destroy(assets->desc);
+	SDL_DestroyProperties(assets->desc);
 }
 
 window_config_t assets_window_config(const assets_t *assets)

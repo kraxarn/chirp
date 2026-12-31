@@ -12,7 +12,6 @@ typedef SDL_PropertiesID map_t;
 // Not defined on musl
 typedef typeof(nullptr) nullptr_t;
 
-#define map_destroy  SDL_DestroyProperties
 #define map_contains SDL_HasProperty
 
 // Custom callback to directly support common "destroy" functions
