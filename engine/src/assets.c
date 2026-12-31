@@ -8,7 +8,6 @@
 #include "chirp/inputconfig.h"
 #include "chirp/json.h"
 #include "chirp/logcategory.h"
-#include "chirp/map.h"
 #include "chirp/mousebutton.h"
 #include "chirp/rendererconfig.h"
 #include "chirp/windowconfig.h"

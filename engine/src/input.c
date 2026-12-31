@@ -1,8 +1,8 @@
 #include "chirp/input.h"
 #include "chirp/array.h"
+#include "chirp/iname.h"
 #include "chirp/inputconfig.h"
 #include "chirp/logcategory.h"
-#include "chirp/map.h"
 #include "chirp/vector.h"
 
 #include <SDL3/SDL_assert.h>

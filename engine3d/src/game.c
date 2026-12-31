@@ -20,7 +20,6 @@
 #include "chirp/gamepadbutton.h"
 #include "chirp/gamepadbuttonlabel.h"
 #include "chirp/input.h"
-#include "chirp/map.h"
 #include "chirp/mousebutton.h"
 #include "chirp/physics.h"
 #include "chirp/vector.h"
