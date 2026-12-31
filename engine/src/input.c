@@ -83,13 +83,13 @@ static void update_gamepad_button_event(const input_t input, const SDL_GamepadBu
 
 bool input_create(input_t *input)
 {
-	input->key_map = map_create();
-	input->button_map = map_create();
-	input->name_map = map_create();
+	input->key_map = SDL_CreateProperties();
+	input->button_map = SDL_CreateProperties();
+	input->name_map = SDL_CreateProperties();
 
 	for (size_t i = 0; i < input_gamepad_count; i++)
 	{
-		input->gamepad_button_maps[i] = map_create();
+		input->gamepad_button_maps[i] = SDL_CreateProperties();
 		if (input->gamepad_button_maps[i] == 0)
 		{
 			return false;
@@ -98,7 +98,7 @@ bool input_create(input_t *input)
 
 	for (size_t i = 0; i < input_gamepad_count; i++)
 	{
-		input->gamepad_label_maps[i] = map_create();
+		input->gamepad_label_maps[i] = SDL_CreateProperties();
 		if (input->gamepad_label_maps[i] == 0)
 		{
 			return false;

@@ -41,7 +41,7 @@ typedef struct
 
 args_t args_create()
 {
-	return map_create();
+	return SDL_CreateProperties();
 }
 
 void args_destroy(const args_t args)

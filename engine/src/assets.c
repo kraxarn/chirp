@@ -22,6 +22,7 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_mutex.h>
 #include <SDL3/SDL_pixels.h>
+#include <SDL3/SDL_properties.h>
 #include <SDL3/SDL_stdinc.h>
 
 typedef struct
@@ -458,7 +459,7 @@ bool assets_create(const char *path, const input_t input, assets_t *assets)
 	assets->read_mutex = SDL_CreateMutex();
 	assets->window_config = window_config_default();
 	assets->renderer_config = renderer_config_default();
-	assets->desc = map_create();
+	assets->desc = SDL_CreateProperties();
 
 	if (assets->read_mutex == nullptr)
 	{
