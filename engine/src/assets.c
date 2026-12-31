@@ -395,7 +395,7 @@ SDL_IOStream *assets_load(const assets_t *assets, const char *name)
 	char hash_str[hash_str_len];
 	SDL_snprintf(hash_str, hash_str_len, "%x", hash);
 
-	const file_descriptor_t *desc = map_get(assets->desc, hash_str, nullptr);
+	const file_descriptor_t *desc = SDL_GetPointerProperty(assets->desc, hash_str, nullptr);
 	if (desc == nullptr)
 	{
 		SDL_SetError("Asset not found: %s", name);

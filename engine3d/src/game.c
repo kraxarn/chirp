@@ -558,25 +558,25 @@ static void input_row(const input_row_data_t *data, const char *name, const inpu
 static void keyboard_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
 	const SDL_Keycode keycode = SDL_strtol(name, nullptr, 16);
-	input_row(userdata, SDL_GetKeyName(keycode), map_get(props, name, (Sint64)0));
+	input_row(userdata, SDL_GetKeyName(keycode), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void mouse_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
 	const SDL_MouseButtonFlags button = SDL_strtol(name, nullptr, 16);
-	input_row(userdata, mouse_button_name(button), map_get(props, name, (Sint64)0));
+	input_row(userdata, mouse_button_name(button), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void gamepad_button_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
 	const SDL_GamepadButton button = SDL_strtol(name, nullptr, 16);
-	input_row(userdata, gamepad_button_name(button), map_get(props, name, (Sint64)0));
+	input_row(userdata, gamepad_button_name(button), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void gamepad_label_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
 	const SDL_GamepadButtonLabel label = SDL_strtol(name, nullptr, 16);
-	input_row(userdata, gamepad_button_label_name(label), map_get(props, name, (Sint64)0));
+	input_row(userdata, gamepad_button_label_name(label), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void name_map_row(void *userdata, [[maybe_unused]] const SDL_PropertiesID props, const char *name)

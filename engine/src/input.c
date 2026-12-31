@@ -42,7 +42,7 @@ static void update_keyboard_event(const input_t input, const SDL_KeyboardEvent e
 	const char *key = u32name(event.key);
 
 	// Events get repeatedly triggered when key is held down
-	const input_state_t state = map_get(input.key_map, key, STATE_UP);
+	const input_state_t state = SDL_GetNumberProperty(input.key_map, key, STATE_UP);
 	if (state != STATE_UP && event.down)
 	{
 		return;
@@ -272,7 +272,7 @@ input_state_t input_state(const input_t input, const char *name,
 	SDL_assert(index >= 0);
 	SDL_assert(index < (int) input_gamepad_count);
 
-	const input_map_t *input_map = map_get(input.name_map, name, nullptr);
+	const input_map_t *input_map = SDL_GetPointerProperty(input.name_map, name, nullptr);
 	if (input_map == nullptr)
 	{
 		SDL_LogError(LOG_CATEGORY_INPUT, "Unmapped input: %s", name);
@@ -287,7 +287,7 @@ input_state_t input_state(const input_t input, const char *name,
 		for (size_t i = 0; i < array_size(input_map->keycodes); i++)
 		{
 			const char *keycode = u32name(array_at(input_map->keycodes, i));
-			const input_state_t state = map_get(input.key_map, keycode, STATE_UP);
+			const input_state_t state = SDL_GetNumberProperty(input.key_map, keycode, STATE_UP);
 
 			if (reset_pressed && state == STATE_PRESSED)
 			{
@@ -304,7 +304,7 @@ input_state_t input_state(const input_t input, const char *name,
 	if (input_map->mouse_button > 0 && index == 0)
 	{
 		const char *button = u32name(input_map->mouse_button);
-		const input_state_t state = map_get(input.button_map, button, STATE_UP);
+		const input_state_t state = SDL_GetNumberProperty(input.button_map, button, STATE_UP);
 
 		if (reset_pressed && state == STATE_PRESSED)
 		{
@@ -320,7 +320,7 @@ input_state_t input_state(const input_t input, const char *name,
 	if (input_map->gamepad_button != SDL_GAMEPAD_BUTTON_INVALID)
 	{
 		const char *button = i32name(input_map->gamepad_button);
-		const input_state_t state = map_get(input.gamepad_button_maps[index], button, STATE_UP);
+		const input_state_t state = SDL_GetNumberProperty(input.gamepad_button_maps[index], button, STATE_UP);
 
 		if (reset_pressed && state == STATE_PRESSED)
 		{
@@ -336,7 +336,7 @@ input_state_t input_state(const input_t input, const char *name,
 	if (input_map->gamepad_button_label != SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN)
 	{
 		const char *label = i32name(input_map->gamepad_button_label);
-		const input_state_t state = map_get(input.gamepad_label_maps[index], label, STATE_UP);
+		const input_state_t state = SDL_GetNumberProperty(input.gamepad_label_maps[index], label, STATE_UP);
 
 		if (reset_pressed && state == STATE_PRESSED)
 		{
@@ -364,7 +364,7 @@ bool input_is_down(const input_t input, const char *name, const int index)
 
 float input_axis(const input_t input, const char *name, const int index)
 {
-	const input_map_t *input_map = map_get(input.name_map, name, nullptr);
+	const input_map_t *input_map = SDL_GetPointerProperty(input.name_map, name, nullptr);
 	if (input_map == nullptr)
 	{
 		SDL_LogError(LOG_CATEGORY_INPUT, "Unmapped input: %s", name);

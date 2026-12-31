@@ -21,19 +21,6 @@ typedef void (*map_cleanup_callback_t)(void *value);
 [[nodiscard]] const char *u64name(Uint64 key);
 [[nodiscard]] const char *i32name(Sint32 key);
 
-#define map_get(map, name, fallback)			\
-	_Generic((fallback),						\
-		void*:       SDL_GetPointerProperty,	\
-		nullptr_t:   SDL_GetPointerProperty,	\
-		char*:       SDL_GetStringProperty,		\
-		const char*: SDL_GetStringProperty,		\
-		Sint64:      SDL_GetNumberProperty,		\
-		int:         SDL_GetNumberProperty,		\
-		Uint32:      SDL_GetNumberProperty,		\
-		float:       SDL_GetFloatProperty,		\
-		bool:        SDL_GetBooleanProperty		\
-	)(map, name, fallback)
-
 #define map_set(map, name, value)				\
 	_Generic((value),							\
 		void*:       SDL_SetPointerProperty,	\
