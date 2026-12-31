@@ -19,6 +19,7 @@
 #include "chirp/ecs.h"
 #include "chirp/gamepadbutton.h"
 #include "chirp/gamepadbuttonlabel.h"
+#include "chirp/iname.h"
 #include "chirp/input.h"
 #include "chirp/mousebutton.h"
 #include "chirp/physics.h"
@@ -556,25 +557,25 @@ static void input_row(const input_row_data_t *data, const char *name, const inpu
 
 static void keyboard_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
-	const SDL_Keycode keycode = SDL_strtol(name, nullptr, 16);
+	const SDL_Keycode keycode = u32key(name);
 	input_row(userdata, SDL_GetKeyName(keycode), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void mouse_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
-	const SDL_MouseButtonFlags button = SDL_strtol(name, nullptr, 16);
+	const SDL_MouseButtonFlags button = u32key(name);
 	input_row(userdata, mouse_button_name(button), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void gamepad_button_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
-	const SDL_GamepadButton button = SDL_strtol(name, nullptr, 16);
+	const SDL_GamepadButton button = i32key(name);
 	input_row(userdata, gamepad_button_name(button), SDL_GetNumberProperty(props, name, 0));
 }
 
 static void gamepad_label_input_row(void *userdata, const SDL_PropertiesID props, const char *name)
 {
-	const SDL_GamepadButtonLabel label = SDL_strtol(name, nullptr, 16);
+	const SDL_GamepadButtonLabel label = i32key(name);
 	input_row(userdata, gamepad_button_label_name(label), SDL_GetNumberProperty(props, name, 0));
 }
 
