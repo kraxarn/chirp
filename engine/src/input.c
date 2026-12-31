@@ -48,12 +48,12 @@ static void update_keyboard_event(const input_t input, const SDL_KeyboardEvent e
 		return;
 	}
 
-	map_set(input.key_map, key, event.down ? STATE_PRESSED : STATE_UP);
+	SDL_SetNumberProperty(input.key_map, key, event.down ? STATE_PRESSED : STATE_UP);
 }
 
 static void update_mouse_button_event(const input_t input, const SDL_MouseButtonEvent event)
 {
-	map_set(input.button_map, u8name(event.button),
+	SDL_SetNumberProperty(input.button_map, u8name(event.button),
 		event.down ? STATE_PRESSED : STATE_UP);
 }
 
@@ -73,13 +73,13 @@ static void update_gamepad_button_event(const input_t input, const SDL_GamepadBu
 		return;
 	}
 
-	map_set(input.gamepad_button_maps[index], u8name(event.button),
+	SDL_SetNumberProperty(input.gamepad_button_maps[index], u8name(event.button),
 		event.down ? STATE_PRESSED : STATE_UP);
 
 	const SDL_GamepadButtonLabel label = SDL_GetGamepadButtonLabel(gamepad, event.button);
 	if (label != SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN)
 	{
-		map_set(input.gamepad_label_maps[index], i32name(label),
+		SDL_SetNumberProperty(input.gamepad_label_maps[index], i32name(label),
 			event.down ? STATE_PRESSED : STATE_UP);
 	}
 }
@@ -291,7 +291,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 			if (reset_pressed && state == STATE_PRESSED)
 			{
-				map_set(input.key_map, keycode, STATE_DOWN);
+				SDL_SetNumberProperty(input.key_map, keycode, STATE_DOWN);
 			}
 
 			if (state != STATE_UP)
@@ -308,7 +308,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 		if (reset_pressed && state == STATE_PRESSED)
 		{
-			map_set(input.button_map, button, STATE_DOWN);
+			SDL_SetNumberProperty(input.button_map, button, STATE_DOWN);
 		}
 
 		if (state != STATE_UP)
@@ -324,7 +324,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 		if (reset_pressed && state == STATE_PRESSED)
 		{
-			map_set(input.gamepad_button_maps[index], button, STATE_DOWN);
+			SDL_SetNumberProperty(input.gamepad_button_maps[index], button, STATE_DOWN);
 		}
 
 		if (state != STATE_UP)
@@ -340,7 +340,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 		if (reset_pressed && state == STATE_PRESSED)
 		{
-			map_set(input.gamepad_label_maps[index], label, STATE_DOWN);
+			SDL_SetNumberProperty(input.gamepad_label_maps[index], label, STATE_DOWN);
 		}
 
 		if (state != STATE_UP)

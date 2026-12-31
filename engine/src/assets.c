@@ -434,6 +434,11 @@ static bool validate_header(SDL_IOStream *stream)
 	return true;
 }
 
+static void descriptor_destroy([[maybe_unused]] void *userdata, void *value)
+{
+	SDL_free(value);
+}
+
 bool assets_create(const char *path, const input_t input, assets_t *assets)
 {
 	SDL_IOStream *stream = SDL_IOFromFile(path, "rb");
@@ -500,7 +505,8 @@ bool assets_create(const char *path, const input_t input, assets_t *assets)
 		char hash_str[hash_str_len];
 		SDL_snprintf(hash_str, hash_str_len, "%x", hash);
 
-		if (!map_set_with_cleanup(assets->desc, hash_str, descriptor, SDL_free))
+		if (!SDL_SetPointerPropertyWithCleanup(assets->desc, hash_str, descriptor,
+			descriptor_destroy, nullptr))
 		{
 			assets_destroy(assets);
 			return false;
