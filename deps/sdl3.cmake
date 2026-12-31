@@ -9,6 +9,7 @@ endif ()
 FetchContent_Declare(sdl
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
 	GIT_TAG ${SDL_GIT_TAG}
+	GIT_SHALLOW 1
 )
 
 option(USE_VENDORED_SDL "Force vendored SDL, even if available in system" OFF)
