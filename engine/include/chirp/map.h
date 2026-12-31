@@ -15,23 +15,11 @@ typedef typeof(nullptr) nullptr_t;
 // Custom callback to directly support common "destroy" functions
 typedef void (*map_cleanup_callback_t)(void *value);
 
-const char *map_key_str(const char *key);
-const char *map_key_uint8(Uint8 key);
-const char *map_key_uint16(Uint16 key);
-const char *map_key_uint32(Uint32 key);
-const char *map_key_uint64(Uint64 key);
-const char *map_key_sint32(Sint32 key);
-
-#define map_key(value)					\
-	_Generic((value),					\
-		char*:        map_key_str,		\
-		const char*:  map_key_str,		\
-		Uint8:        map_key_uint8,	\
-		Uint16:       map_key_uint16,	\
-		Uint32:       map_key_uint32,	\
-		Uint64:       map_key_uint64,	\
-		Sint32:       map_key_sint32	\
-	)(value)
+[[nodiscard]] const char *u8name(Uint8 key);
+[[nodiscard]] const char *u16name(Uint16 key);
+[[nodiscard]] const char *u32name(Uint32 key);
+[[nodiscard]] const char *u64name(Uint64 key);
+[[nodiscard]] const char *i32name(Sint32 key);
 
 #define map_get(map, name, fallback)			\
 	_Generic((fallback),						\
@@ -44,7 +32,7 @@ const char *map_key_sint32(Sint32 key);
 		Uint32:      SDL_GetNumberProperty,		\
 		float:       SDL_GetFloatProperty,		\
 		bool:        SDL_GetBooleanProperty		\
-	)(map, map_key(name), fallback)
+	)(map, name, fallback)
 
 #define map_set(map, name, value)				\
 	_Generic((value),							\
@@ -57,7 +45,7 @@ const char *map_key_sint32(Sint32 key);
 		Uint32:      SDL_SetNumberProperty,		\
 		float:       SDL_SetFloatProperty,		\
 		bool:        SDL_SetBooleanProperty		\
-	)(map, map_key(name), value)
+	)(map, name, value)
 
 bool map_set_with_cleanup(map_t map, const char *name,
 	void *value, map_cleanup_callback_t callback);

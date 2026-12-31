@@ -39,19 +39,22 @@ typedef struct
 
 static void update_keyboard_event(const input_t input, const SDL_KeyboardEvent event)
 {
+	const char *key = u32name(event.key);
+
 	// Events get repeatedly triggered when key is held down
-	const input_state_t state = map_get(input.key_map, event.key, STATE_UP);
+	const input_state_t state = map_get(input.key_map, key, STATE_UP);
 	if (state != STATE_UP && event.down)
 	{
 		return;
 	}
 
-	map_set(input.key_map, event.key, event.down ? STATE_PRESSED : STATE_UP);
+	map_set(input.key_map, key, event.down ? STATE_PRESSED : STATE_UP);
 }
 
 static void update_mouse_button_event(const input_t input, const SDL_MouseButtonEvent event)
 {
-	map_set(input.button_map, event.button, event.down ? STATE_PRESSED : STATE_UP);
+	map_set(input.button_map, u8name(event.button),
+		event.down ? STATE_PRESSED : STATE_UP);
 }
 
 static void update_gamepad_button_event(const input_t input, const SDL_GamepadButtonEvent event)
@@ -70,13 +73,13 @@ static void update_gamepad_button_event(const input_t input, const SDL_GamepadBu
 		return;
 	}
 
-	map_set(input.gamepad_button_maps[index], event.button,
+	map_set(input.gamepad_button_maps[index], u8name(event.button),
 		event.down ? STATE_PRESSED : STATE_UP);
 
 	const SDL_GamepadButtonLabel label = SDL_GetGamepadButtonLabel(gamepad, event.button);
 	if (label != SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN)
 	{
-		map_set(input.gamepad_label_maps[index], label,
+		map_set(input.gamepad_label_maps[index], i32name(label),
 			event.down ? STATE_PRESSED : STATE_UP);
 	}
 }
@@ -283,7 +286,7 @@ input_state_t input_state(const input_t input, const char *name,
 	{
 		for (size_t i = 0; i < array_size(input_map->keycodes); i++)
 		{
-			const SDL_Keycode keycode = array_at(input_map->keycodes, i);
+			const char *keycode = u32name(array_at(input_map->keycodes, i));
 			const input_state_t state = map_get(input.key_map, keycode, STATE_UP);
 
 			if (reset_pressed && state == STATE_PRESSED)
@@ -300,7 +303,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 	if (input_map->mouse_button > 0 && index == 0)
 	{
-		const SDL_MouseButtonFlags button = input_map->mouse_button;
+		const char *button = u32name(input_map->mouse_button);
 		const input_state_t state = map_get(input.button_map, button, STATE_UP);
 
 		if (reset_pressed && state == STATE_PRESSED)
@@ -316,7 +319,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 	if (input_map->gamepad_button != SDL_GAMEPAD_BUTTON_INVALID)
 	{
-		const SDL_GamepadButton button = input_map->gamepad_button;
+		const char *button = i32name(input_map->gamepad_button);
 		const input_state_t state = map_get(input.gamepad_button_maps[index], button, STATE_UP);
 
 		if (reset_pressed && state == STATE_PRESSED)
@@ -332,7 +335,7 @@ input_state_t input_state(const input_t input, const char *name,
 
 	if (input_map->gamepad_button_label != SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN)
 	{
-		const SDL_GamepadButtonLabel label = input_map->gamepad_button_label;
+		const char *label = i32name(input_map->gamepad_button_label);
 		const input_state_t state = map_get(input.gamepad_label_maps[index], label, STATE_UP);
 
 		if (reset_pressed && state == STATE_PRESSED)
