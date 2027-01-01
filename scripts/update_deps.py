@@ -1,5 +1,6 @@
 import os
 import dataclasses
+import pathlib
 
 import httpx
 
@@ -31,7 +32,7 @@ class DepInfo:
 	git_tag: str
 
 	@staticmethod
-	def from_file(path: str):
+	def from_file(path: str | pathlib.Path):
 		info = DepInfo(git_repository="", git_tag="")
 		with open(path, "r") as file:
 			for line in file:
@@ -65,7 +66,10 @@ def latest_tag(repo_name: str) -> str:
 
 
 for file in os.listdir("deps"):
-	info = DepInfo.from_file(os.path.join("deps", file))
+	file_path = pathlib.Path("deps") / file
+	if not file_path.is_file():
+		continue
+	info = DepInfo.from_file(file_path)
 	if len(info.git_repository) <= 0:
 		continue
 	full_name = info.git_repository[19:len(info.git_repository) - 4]
