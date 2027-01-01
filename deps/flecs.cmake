@@ -5,7 +5,7 @@ FetchContent_Declare(flecs
 	GIT_TAG v4.2.0
 	GIT_SHALLOW 1
 	# Fix BSD support (and possibly others later)
-	PATCH_COMMAND git apply --whitespace=fix "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/flecs-bsd.patch"
+	PATCH_COMMAND git apply --whitespace=fix --verbose "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/flecs-bsd.patch"
 	UPDATE_DISCONNECTED ON
 )
 
