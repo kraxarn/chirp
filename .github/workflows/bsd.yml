@@ -22,11 +22,6 @@ jobs:
             os-version: '14.5'
             arch: 'x86-64'
 
-          # Supported until June 2027
-          - os-type: 'freebsd'
-            os-version: '14.5'
-            arch: 'arm64'
-
     steps:
       - uses: actions/checkout@v7
 
