@@ -47,7 +47,7 @@ typedef chirp_term_t chirp_terms_t[chirp_max_terms];
 #define chirp_component(component, mode)	\
 	(chirp_term_t){.id = (component), .access = (mode)}
 
-#define chirp_entity(component, entity, mode)	\
+#define chirp_entity_component(entity, component, mode)	\
 	(chirp_term_t){.id = (component), .src.id = (entity), .access = (mode)}
 
 #define chirp_singleton(component, mode)	\
