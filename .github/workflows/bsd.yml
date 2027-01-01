@@ -22,11 +22,6 @@ jobs:
             os-version: '14.5'
             arch: 'x86-64'
 
-          # Supported until May 2027
-          - os-type: 'openbsd'
-            os-version: '7.9'
-            arch: 'x86-64'
-
     steps:
       - uses: actions/checkout@v7
 
