@@ -50,10 +50,10 @@ jobs:
         run: sudo pkgin -y install git cmake clang SDL3
 
       - name: Configure CMake
-        run: cmake -S . -B build -D ENABLE_TESTS=ON -D CMAKE_BUILD_TYPE=$BUILD_TYPE
+        run: cmake -S . -B build -D CMAKE_BUILD_TYPE=$BUILD_TYPE
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build --target chirp3d chirp_tests
 
       - name: Test
         run: ctest --extra-verbose --test-dir build/tests
