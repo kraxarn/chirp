@@ -2,7 +2,7 @@ include(FetchContent)
 
 FetchContent_Declare(cpuinfo
 	GIT_REPOSITORY https://github.com/pytorch/cpuinfo.git
-	GIT_TAG d53799f29aee624d8c6b99bbe9b4a5846ae82588
+	GIT_TAG 0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
 )
 
 message(STATUS "Downloading cpuinfo")
