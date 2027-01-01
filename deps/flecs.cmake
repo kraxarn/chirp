@@ -1,12 +1,8 @@
 include(FetchContent)
 
 FetchContent_Declare(flecs
-	GIT_REPOSITORY https://github.com/SanderMertens/flecs.git
-	GIT_TAG v4.2.0
-	GIT_SHALLOW 1
-	# Fix BSD support (and possibly others later)
-	PATCH_COMMAND git apply --whitespace=fix --verbose "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/flecs-bsd.patch"
-	UPDATE_DISCONNECTED ON
+	GIT_REPOSITORY https://github.com/kraxarn/flecs.git
+	GIT_TAG aa612e0213b628fcdb6e922e9ff0863ae4913da8
 )
 
 message(STATUS "Downloading flecs")
