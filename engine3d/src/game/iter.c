@@ -4,7 +4,6 @@
 
 #include "flecs.h"
 #include "chirp/ecs.h"
-#include "chirp/iname.h"
 #include "chirp/logcategory.h"
 
 #include <SDL3/SDL_assert.h>
@@ -19,7 +18,6 @@ static chirp_iter_t chirp_iter;
 static ecs_iter_t *ecs_iter;
 
 static SDL_PropertiesID callbacks;
-static SDL_PropertiesID terms;
 
 static void iter_callback(ecs_iter_t *iter)
 {
@@ -37,72 +35,32 @@ static void iter_callback(ecs_iter_t *iter)
 	ecs_iter = nullptr;
 }
 
-static SDL_PropertiesID build_terms_cache()
+static void *iter_component(const chirp_component_t component, const size_t size)
 {
-	SDL_assert(ecs_iter != nullptr);
-
-	const SDL_PropertiesID props = SDL_CreateProperties();
-	if (props == 0)
-	{
-		return 0;
-	}
-
 	for (Sint8 i = 0; i < ecs_iter->query->term_count; i++)
 	{
 		const ecs_term_t *term = ecs_iter->query->terms + i;
-		if (!SDL_SetNumberProperty(props, u64name(term->id), i))
+		if (term->id == component)
 		{
-			SDL_DestroyProperties(props);
-			return 0;
+			return ecs_field_w_size(ecs_iter, size, i);
 		}
 	}
 
-	const char *name = ecs_get_name(ecs_iter->stage, ecs_iter->system);
-	if (!SDL_SetNumberProperty(terms, name, props))
-	{
-		SDL_DestroyProperties(props);
-		return 0;
-	}
-
-	return props;
-}
-
-static void *iter_component(const chirp_component_t component, const size_t size)
-{
 	const char *system_name = ecs_get_name(ecs_iter->stage, ecs_iter->system);
-	SDL_PropertiesID props = SDL_GetNumberProperty(terms, system_name, 0);
+	const char *component_name = ecs_get_name(ecs_iter->stage, component);
 
-	if (props == 0)
-	{
-		SDL_LogDebug(LOG_CATEGORY_ECS, "Building terms cache for '%s'", system_name);
-		props = build_terms_cache();
-		if (props == 0)
-		{
-			SDL_LogError(LOG_CATEGORY_ECS, "Failed to build terms cache: %s", SDL_GetError());
-			return nullptr;
-		}
-	}
+	char *message = nullptr;
+	SDL_asprintf(&message, "Component '%s' not in terms for '%s'", component_name, system_name);
+	ecs_set_error(ecs_iter->stage, "Invalid query", message);
+	SDL_free(message);
 
-	const Sint64 index = SDL_GetNumberProperty(props, u64name(component), -1);
-	if (index < 0)
-	{
-		char *message = nullptr;
-		const char *component_name = ecs_get_name(ecs_iter->stage, component);
-		SDL_asprintf(&message, "Component '%s' not in terms for '%s'", component_name, system_name);
-		ecs_set_error(ecs_iter->stage, "Invalid query", message);
-		SDL_free(message);
-		return nullptr;
-	}
-
-	return ecs_field_w_size(ecs_iter, size, (Sint8) index);
+	return nullptr;
 }
 
 bool chirp_iter_create()
 {
 	callbacks = SDL_CreateProperties();
-	terms = SDL_CreateProperties();
-
-	if (callbacks == 0 || terms == 0)
+	if (callbacks == 0)
 	{
 		return false;
 	}
