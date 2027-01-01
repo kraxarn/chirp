@@ -4,6 +4,9 @@ FetchContent_Declare(flecs
 	GIT_REPOSITORY https://github.com/SanderMertens/flecs.git
 	GIT_TAG v4.2.0
 	GIT_SHALLOW 1
+	# Fix BSD support (and possibly others later)
+	PATCH_COMMAND git apply "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/flecs-bsd.patch"
+	UPDATE_DISCONNECTED ON
 )
 
 message(STATUS "Downloading flecs")

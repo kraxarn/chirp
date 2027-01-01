@@ -1,0 +1,13 @@
+diff --git a/src/os_api.c b/src/os_api.c
+--- a/src/os_api.c
++++ b/src/os_api.c
+@@ -73,7 +73,8 @@ void ecs_os_fini(void) {
+ #if (defined(ECS_TARGET_LINUX) && !defined(__GLIBC__)) || defined(__COSMOCC__)
+ #define HAVE_EXECINFO 0
+ #elif !defined(ECS_TARGET_WINDOWS) && !defined(ECS_TARGET_EM) && \
+-    !defined(ECS_TARGET_ANDROID) && !defined(ECS_TARGET_WASM)
++    !defined(ECS_TARGET_ANDROID) && !defined(ECS_TARGET_WASM) && \
++    !defined(ECS_TARGET_FREEBSD)
+ #define HAVE_EXECINFO 1
+ #else
+ #define HAVE_EXECINFO 0
