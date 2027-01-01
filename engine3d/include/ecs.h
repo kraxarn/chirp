@@ -10,7 +10,7 @@ typedef struct
 
 typedef struct
 {
-	char *name;
+	const char *name;
 } model_descriptor_t;
 
 void ecs_create();
