@@ -7,7 +7,7 @@ env:
 
 jobs:
   build:
-    name: '${{ matrix.os-type }}-${{ matrix.arch }}'
+    name: '${{ matrix.os-type }}'
     runs-on: ubuntu-latest
 
     defaults:
