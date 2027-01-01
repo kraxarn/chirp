@@ -61,13 +61,14 @@ static int task_fn(void *data)
 }
 
 static void *enqueue_task(b3TaskCallback *task, void *task_context,
-	[[maybe_unused]] void *user_context, const char *task_name)
+	[[maybe_unused]] void *user_context, const b3TaskType task_type)
 {
 	// SDL uses a different signature than Box3D expects :/
 	task_info_t *info = SDL_malloc(sizeof(task_info_t));
 	info->callback = task;
 	info->context = task_context;
 
+	const char *task_name = b3GetTaskTypeName(task_type);
 	SDL_Thread *thread = SDL_CreateThread(task_fn, task_name, info);
 	if (thread == nullptr)
 	{
