@@ -21,13 +21,9 @@ jobs:
             os-version: '15.1'
             arch: 'x86-64'
 
-          - os-type: 'openbsd'
-            os-version: '7.9'
-            arch: 'x86-64'
-
-          - os-type: 'netbsd'
-            os-version: '10.1'
-            arch: 'x86-64'
+          - os-type: 'freebsd'
+            os-version: '15.1'
+            arch: 'arm64'
 
     steps:
       - uses: actions/checkout@v7
