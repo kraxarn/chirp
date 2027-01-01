@@ -5,7 +5,7 @@ FetchContent_Declare(box3d
 	# Box3D is tagged, but still very experimental, so use latest commit for now
 	GIT_TAG 804557eb957ae77454c33f09b34a23bd4ffb0708
 	# C++ support is only required for samples
-	PATCH_COMMAND git apply --reject "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/box3d-cxx.patch"
+	PATCH_COMMAND git apply "${CMAKE_CURRENT_SOURCE_DIR}/deps/patches/box3d-cxx.patch"
 	UPDATE_DISCONNECTED ON
 )
 
